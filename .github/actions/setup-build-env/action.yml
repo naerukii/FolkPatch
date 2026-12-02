@@ -20,9 +20,13 @@ runs:
         SUI_NDK_VERSION=$(sed -n 's/^android.ndkVersion=//p' sui/gradle.properties)
         [ -n "$NDK_VERSION" ]
         [ -n "$SUI_NDK_VERSION" ]
-        for version in "$NDK_VERSION" "$SUI_NDK_VERSION"; do
-          yes | sdkmanager --install "ndk;$version" > /dev/null
-        done
+
+        if [ "$NDK_VERSION" = "$SUI_NDK_VERSION" ]; then
+          android sdk install "ndk/$NDK_VERSION"
+        else
+          android sdk install "ndk/$NDK_VERSION" "ndk/$SUI_NDK_VERSION"
+        fi
+
 
     - uses: gradle/actions/setup-gradle@v6
 
