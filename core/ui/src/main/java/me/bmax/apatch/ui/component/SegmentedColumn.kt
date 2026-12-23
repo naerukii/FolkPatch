@@ -50,7 +50,7 @@ import me.bmax.apatch.ui.theme.tokens.WallpaperSurfaceRole
 val LocalInsideSplicedGroup = compositionLocalOf { false }
 
 private val OuterCorner = 16.dp
-private val ConnectionCorner = 5.dp
+private val ConnectionCorner = 4.dp
 
 data class SegmentedItem(
     val key: Any?,
@@ -81,7 +81,6 @@ class SegmentedColumnScope private constructor(
 fun SegmentedColumn(
     modifier: Modifier = Modifier,
     title: String? = null,
-    flat: Boolean = false,
     highlightKey: String? = null,
     shape: Shape? = null,
     horizontalPadding: androidx.compose.ui.unit.Dp = FolkSettingsDimens.ScreenPadding,
@@ -97,7 +96,9 @@ fun SegmentedColumn(
     val lastVisible = visibility.indexOfLast { it }
 
     Column(
-        modifier = modifier.padding(horizontal = horizontalPadding),
+        modifier = modifier
+            .padding(horizontal = horizontalPadding)
+            .padding(bottom = FolkSettingsDimens.GroupSpacing),
     ) {
         if (title != null && firstVisible != -1) {
             Text(

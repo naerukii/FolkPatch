@@ -1,5 +1,10 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkFilledTonalButton
+
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.os.Build
 import android.system.Os
@@ -29,20 +34,17 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
@@ -50,15 +52,10 @@ import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getSELinuxStatus
 import me.bmax.apatch.util.Version.getManagerVersion
 import me.bmax.apatch.ui.theme.BackgroundConfig
-import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 import me.bmax.apatch.ui.theme.listWorkingCardModeHidden
 import me.bmax.apatch.ui.component.copyableInfo
 import me.bmax.apatch.ui.component.TonalCard
-import androidx.compose.material3.surfaceColorAtElevation
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import me.bmax.apatch.core.ui.R as CoreR
-import me.bmax.apatch.ui.theme.tokens.FolkShape
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
 import me.bmax.apatch.ui.theme.tokens.FolkType
 
@@ -66,7 +63,7 @@ import me.bmax.apatch.ui.theme.tokens.FolkType
 fun StatusCardCircle(
     kpState: APApplication.State,
     apState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     showUninstallDialog: MutableState<Boolean>,
     modifier: Modifier = Modifier,
 ) {
@@ -104,7 +101,7 @@ fun StatusCardCircle(
                         showUninstallDialog.value = true
                     }
                 }
-                else -> navigator.navigate(com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination)
+                else -> navigator.navigate(Route.InstallMode)
             }
         },
     ) {
@@ -176,7 +173,7 @@ fun StatusCardCircle(
                 }
             }
             if (isJailbreak || kpState == APApplication.State.UNKNOWN_STATE && isPermissive) {
-                IconButton(
+                FolkIconButton(
                     onClick = jailbreakState::performPrimaryAction,
                     enabled = !jailbreakState.isTriggering,
                 ) {
@@ -205,42 +202,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                 .padding(horizontal = FolkDimens.Size20, vertical = FolkDimens.Size24)
         ) {
             val uname = Os.uname()
-            val prefs = APApplication.sharedPreferences
-
-            var hideSuPath by remember { mutableStateOf(prefs.getBoolean("hide_su_path", false)) }
-            var hideKpatchVersion by remember { mutableStateOf(prefs.getBoolean("hide_kpatch_version", false)) }
-            var hideFingerprint by remember { mutableStateOf(prefs.getBoolean("hide_fingerprint", false)) }
-            var hideZygisk by remember { mutableStateOf(prefs.getBoolean("hide_zygisk", false)) }
-            var hideMount by remember { mutableStateOf(prefs.getBoolean("hide_mount", false)) }
-            
-
-            DisposableEffect(Unit) {
-                val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-                    when (key) {
-                        "hide_su_path" -> hideSuPath = sharedPreferences.getBoolean("hide_su_path", false)
-                        "hide_kpatch_version" -> hideKpatchVersion = sharedPreferences.getBoolean("hide_kpatch_version", false)
-                        "hide_fingerprint" -> hideFingerprint = sharedPreferences.getBoolean("hide_fingerprint", false)
-                        "hide_zygisk" -> hideZygisk = sharedPreferences.getBoolean("hide_zygisk", false)
-                        "hide_mount" -> hideMount = sharedPreferences.getBoolean("hide_mount", false)
-                    }
-                }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                onDispose {
-                    prefs.unregisterOnSharedPreferenceChangeListener(listener)
-                }
-            }
-
-            var zygiskImplement by remember { mutableStateOf("None") }
-            var mountImplement by remember { mutableStateOf("None") }
-            if (LocalThemePreviewSnapshot.current == null) LaunchedEffect(Unit) {
-                withContext(Dispatchers.IO) {
-                    try {
-                        zygiskImplement = me.bmax.apatch.util.getZygiskImplement()
-                        mountImplement = me.bmax.apatch.util.getMountImplement()
-                    } catch (_: Exception) {
-                    }
-                }
-            }
+            val info = rememberHomeInfo()
 
             @Composable
             fun InfoCardItem(
@@ -289,7 +251,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
-            if (kpState != APApplication.State.UNKNOWN_STATE && !hideKpatchVersion) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && !info.hideKpatchVersion) {
                 InfoCardItem(
                     icon = Icons.Filled.Extension,
                     label = stringResource(R.string.home_kpatch_version),
@@ -298,7 +260,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && !hideSuPath) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && !info.hideSuPath) {
                 InfoCardItem(
                     icon = Icons.Filled.Code,
                     label = stringResource(R.string.home_su_path),
@@ -337,7 +299,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
-            if (!hideFingerprint) {
+            if (!info.hideFingerprint) {
                 InfoCardItem(
                     icon = Icons.Filled.Fingerprint,
                     label = stringResource(R.string.home_fingerprint),
@@ -346,20 +308,20 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && zygiskImplement != "None" && !hideZygisk) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && info.zygiskImplement != "None" && !info.hideZygisk) {
                 InfoCardItem(
                     icon = Icons.Filled.Layers,
                     label = stringResource(R.string.home_zygisk_implement),
-                    content = zygiskImplement
+                    content = info.zygiskImplement
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && mountImplement != "None" && !hideMount) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && info.mountImplement != "None" && !info.hideMount) {
                 InfoCardItem(
                     icon = Icons.Filled.SdStorage,
                     label = stringResource(R.string.home_mount_implement),
-                    content = mountImplement
+                    content = info.mountImplement
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
@@ -484,7 +446,7 @@ fun AStatusCardCircle(apState: APApplication.State) {
                     }
                 }
                 if (apState != APApplication.State.UNKNOWN_STATE) {
-                    FilledTonalButton(onClick = {
+                    FolkFilledTonalButton(onClick = {
                         when (apState) {
                             APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> {
                                 APApplication.installApatch()

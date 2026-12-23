@@ -18,9 +18,14 @@ import me.bmax.apatch.util.APatchKeyHelper
 import me.bmax.apatch.util.APatchCli
 import me.bmax.apatch.ui.theme.MusicConfig
 import me.bmax.apatch.util.MusicManager
+import me.bmax.apatch.util.RootIo
+import me.bmax.apatch.util.SuUnavailableException
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getRootShell
 import me.bmax.apatch.util.rootShellForResult
+import me.bmax.apatch.data.security.SecurityRepository
+import me.bmax.apatch.data.security.SecurityRepositoryImpl
+import me.bmax.apatch.ui.component.security.BiometricAuthenticator
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -44,6 +49,13 @@ const val TAG = "APatch"
 
 class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoaderFactory {
     lateinit var okhttpClient: OkHttpClient
+
+    val securityRepository: SecurityRepository by lazy {
+        SecurityRepositoryImpl(
+            getSharedPreferences(SecurityRepositoryImpl.PREFS_NAME, MODE_PRIVATE),
+            canAuthenticate = { BiometricAuthenticator.isSupported(this) },
+        )
+    }
 
     init {
         Thread.setDefaultUncaughtExceptionHandler(this)
@@ -100,10 +112,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
         const val SU_PATH_FILE = APATCH_FOLDER + "su_path"
         const val SAFEMODE_FILE = "/dev/.safemode"
         private const val NEED_REBOOT_FILE = "/dev/.need_reboot"
-        const val GLOBAL_NAMESPACE_FILE = "/data/adb/.global_namespace_enable"
-        const val SUCOMPAT_FILE = "/data/adb/ap/sucompat"
-        const val SELINUX_HIDE_FILE = APATCH_FOLDER + "selinux_hide"
-        const val MAGIC_MOUNT_FILE = "/data/adb/.magic_mount_enable"
+        const val CONFIG_FILE = APATCH_FOLDER + "config"
         const val UTS_SPOOF_ENABLE_FILE = APATCH_FOLDER + "uts_enable"
         const val UTS_SPOOF_CONFIG_FILE = APATCH_FOLDER + "uts_config"
         const val PATHHIDE_DIR = APATCH_FOLDER + "pathhide/"
@@ -285,8 +294,9 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
 
             thread {
                 try {
-                    val rc = Natives.su(0, null)
-                    if (!rc) {
+                    val needReboot = try {
+                        RootIo.withRootBlocking { File(NEED_REBOOT_FILE).exists() }
+                    } catch (_: SuUnavailableException) {
                         Log.e(TAG, "Native.su failed")
                         return@thread
                     }
@@ -309,7 +319,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
                     }
                     Log.d(TAG, "kp state: " + _kpStateLiveData.value)
 
-                    if (File(NEED_REBOOT_FILE).exists()) {
+                    if (needReboot) {
                         _kpStateLiveData.postValue(State.KERNELPATCH_NEED_REBOOT)
                     }
                     Log.d(TAG, "kp state: " + _kpStateLiveData.value)
@@ -392,6 +402,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
         me.bmax.apatch.sui.SuiPermissionHost.attach(this)
         sharedPreferences = getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
         me.bmax.apatch.ui.theme.removeLegacyContrastPreference(sharedPreferences)
+        me.bmax.apatch.ui.theme.migrateClassicGenerationMode(sharedPreferences)
         me.bmax.apatch.ui.component.SwitchIconState.showIcon =
             sharedPreferences.getBoolean("show_switch_icon", true)
 

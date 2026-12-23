@@ -13,10 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.ColorGenerationModeSelector
 import me.bmax.apatch.ui.component.ColorStandardSelector
 import me.bmax.apatch.ui.component.ColorStylePicker
 import me.bmax.apatch.ui.component.ExpressiveSwitch
@@ -28,7 +26,6 @@ import me.bmax.apatch.ui.component.ThemeModeSelector
 import me.bmax.apatch.ui.component.SegmentedColumn
 import me.bmax.apatch.ui.component.SegmentedSwitchItem
 import me.bmax.apatch.ui.theme.BackgroundConfig
-import me.bmax.apatch.ui.theme.ColorGenerationMode
 import me.bmax.apatch.ui.theme.ColorStandard
 import me.bmax.apatch.ui.theme.ColorStyle
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -46,21 +43,19 @@ fun AppearanceNightModeSection(
     themeMode: ThemeMode,
     customColorScheme: String,
     useSystemDynamicColor: Boolean,
-    colorGenerationMode: ColorGenerationMode,
     colorStandard: ColorStandard,
     colorStyle: ColorStyle,
     amoledTheme: Boolean,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onColorSelected: (String) -> Unit,
     onDynamicColorSelected: () -> Unit,
-    onGenerationModeSelected: (ColorGenerationMode) -> Unit,
     onStandardSelected: (ColorStandard) -> Unit,
     onStyleSelected: (ColorStyle) -> Unit,
     onAmoledChange: (Boolean) -> Unit,
 ) {
     val prefs = APApplication.sharedPreferences
 
-    SegmentedColumn(flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(highlightKey = highlightKey) {
         group(visible = { isNightModeSupported }) {
             item(key = "appearance_theme_mode") {
                 ThemeModeSelector(
@@ -85,41 +80,28 @@ fun AppearanceNightModeSection(
             )
         }
 
-        // Color generation mode & style pickers
-        item(key = "appearance_color_generation_mode") {
-            ColorGenerationModeSelector(
-                selectedMode = colorGenerationMode,
-                onModeSelected = onGenerationModeSelected,
+        item(key = "appearance_color_standard") {
+            ColorStandardSelector(
+                selectedStandard = colorStandard,
+                onStandardSelected = onStandardSelected,
                 flat = flat,
                 bare = true,
             )
         }
 
-        group(visible = { colorGenerationMode == ColorGenerationMode.CUSTOM }) {
-            item(key = "appearance_color_standard") {
-                ColorStandardSelector(
-                    selectedStandard = colorStandard,
-                    onStandardSelected = onStandardSelected,
-                    flat = flat,
-                    bare = true,
-                )
-            }
-
-            item(key = "appearance_color_style") {
-                ColorStylePicker(
-                    selectedStyle = colorStyle,
-                    onStyleSelected = onStyleSelected,
-                    flat = flat,
-                    bare = true,
-                )
-            }
-
+        item(key = "appearance_color_style") {
+            ColorStylePicker(
+                selectedStyle = colorStyle,
+                onStyleSelected = onStyleSelected,
+                flat = flat,
+                bare = true,
+            )
         }
 
     }
 
     Spacer(Modifier.height(FolkDimens.Size12))
-    SegmentedColumn(title = stringResource(R.string.settings_theme_options), flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(title = stringResource(R.string.settings_theme_options), highlightKey = highlightKey) {
         group(visible = { isDarkTheme }) {
             item(key = "appearance_amoled_theme") {
                 val isWallpaperEnabled = BackgroundConfig.isCustomBackgroundEnabled

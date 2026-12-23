@@ -12,11 +12,9 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.VideoFile
 import androidx.compose.material.icons.outlined.Wallpaper
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -40,11 +38,12 @@ import me.bmax.apatch.ui.theme.BackgroundManager
 import me.bmax.apatch.ui.theme.refreshTheme
 import me.bmax.apatch.util.PermissionUtils
 import me.bmax.apatch.util.ui.showToast
+import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceBackgroundSection(
-    flat: Boolean,
     highlightKey: String?,
     snackBarHost: SnackbarHostState,
     loadingDialog: LoadingDialogHandle,
@@ -96,7 +95,7 @@ fun AppearanceBackgroundSection(
 
     // 裁剪选项对话框
     if (showCropOptionDialog && pendingCropUri != null) {
-        AlertDialog(
+        ExpressiveDialog(
             onDismissRequest = {
                 showCropOptionDialog = false
                 pendingCropUri = null
@@ -104,7 +103,7 @@ fun AppearanceBackgroundSection(
             title = { Text(text = stringResource(R.string.settings_crop_dialog_title)) },
             text = { Text(text = stringResource(R.string.settings_crop_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropOptionDialog = false
                     val uri = pendingCropUri!!
                     pendingCropUri = null
@@ -138,7 +137,7 @@ fun AppearanceBackgroundSection(
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropOptionDialog = false
                     val uri = pendingCropUri!!
                     pendingCropUri = null
@@ -203,7 +202,7 @@ fun AppearanceBackgroundSection(
         }
     }
 
-    SegmentedColumn(flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(highlightKey = highlightKey) {
         item(key = "appearance_custom_background") {
             SegmentedSwitchItem(
                 icon = Icons.Outlined.Wallpaper,
@@ -452,7 +451,6 @@ fun AppearanceBackgroundSection(
 
         appearanceBackgroundGridItems(
             showGridCardSettings = showGridCardSettings,
-            flat = flat,
             context = context,
             scope = scope,
             snackBarHost = snackBarHost,

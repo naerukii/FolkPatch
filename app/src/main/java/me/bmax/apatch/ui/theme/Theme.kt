@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.theme
 
+import me.bmax.apatch.ui.navigation.Route
+
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -36,12 +38,9 @@ import androidx.lifecycle.MutableLiveData
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.ui.webui.MonetColorsProvider
 import androidx.compose.ui.zIndex
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import me.bmax.apatch.ui.theme.tokens.FolkShape
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import me.bmax.apatch.ui.theme.tokens.FolkExpressiveMotionScheme
+import androidx.compose.material3.MotionScheme
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
 import me.bmax.apatch.ui.theme.tokens.resolveFolkWallpaperTokens
 
@@ -76,14 +75,14 @@ private fun SystemBarStyle(
 fun ColorScheme.toAmoled(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
+    surfaceDim = Color.Black,
     surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF050505),
-    surfaceDim = Color(0xFF0D0D0D),
-    surfaceContainer = Color(0xFF0A0A0A),
-    surfaceVariant = Color(0xFF121212),
-    surfaceContainerHigh = Color(0xFF121212),
-    surfaceContainerHighest = Color(0xFF1A1A1A),
-    surfaceBright = Color(0xFF1F1F1F),
+    surfaceContainerLow = Color.Black,
+    surfaceContainer = Color(0xFF020202),
+    surfaceVariant = Color(0xFF080808),
+    surfaceContainerHigh = Color(0xFF080808),
+    surfaceContainerHighest = Color(0xFF0C0C0C),
+    surfaceBright = Color(0xFF101010),
 )
 
 val refreshTheme = MutableLiveData(false)
@@ -101,18 +100,13 @@ private val DarkRippleAlpha = RippleAlpha(
 @Composable
 internal fun APatchTheme(
     allowCustomBackground: Boolean = true,
-    wallpaperRoute: String? = null,
+    wallpaperRoute: Route? = null,
     preview: ThemePreviewSnapshot? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val prefs = APApplication.sharedPreferences
-    // The experimental switch swaps in a springier scheme than the default one.
-    val motionScheme = if (prefs.getBoolean("expressive_motion", false)) {
-        FolkExpressiveMotionScheme
-    } else {
-        MotionScheme.standard()
-    }
+    val motionScheme = MotionScheme.expressive()
 
     var darkThemeFollowSys by remember {
         mutableStateOf(
@@ -179,8 +173,6 @@ internal fun APatchTheme(
             colorGenerationMode = prefs.getString("color_generation_mode", "custom")
             colorStandard = prefs.getString("color_standard", "M3E_2025")
             colorStyle = prefs.getString("color_style", "TONAL_SPOT")
-            BackgroundManager.loadCustomBackground(context)
-            FontConfig.load(context)
             me.bmax.apatch.util.ui.FloatingBarConfig.load(context)
             refreshTheme.postValue(false)
         }
@@ -211,8 +203,8 @@ internal fun APatchTheme(
     )
 
     val wallpaper = preview?.wallpaper ?: currentWallpaperAppearance()
-    val useCustomBackground = allowCustomBackground && wallpaper.enabled
     val activeUri = wallpaper.activeUri(wallpaperRoute)
+    val useCustomBackground = allowCustomBackground && activeUri != null
     val luminance = if (preview != null) preview.wallpaperLuminances[activeUri] else BackgroundConfig.wallpaperLuminanceFor(activeUri)
     val wallpaperTheme = adaptColorScheme(
         context = context,
@@ -322,30 +314,17 @@ internal fun APatchTheme(
 
 @Composable
 internal fun APatchThemeWithBackground(
-    navController: NavHostController? = null,
+    backStack: List<Route>,
     preview: ThemePreviewSnapshot? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
 
-    // Check current route
-    val currentRoute = navController?.currentBackStackEntryAsState()?.value?.destination?.route
     val wallpaperRoute = wallpaperRouteFor(
-        backStack = navController?.currentBackStack?.value.orEmpty()
-            .map { it.destination.route },
-        fallbackRoute = currentRoute,
+        backStack = backStack,
+        fallbackRoute = backStack.lastOrNull(),
     )
 
-    // Load background/font config once (synchronously for first frame), then only reload on theme change
-    var isConfigLoaded by remember { mutableStateOf(false) }
-    if (preview == null && !isConfigLoaded) {
-        BackgroundManager.loadCustomBackground(context)
-        FontConfig.load(context)
-        me.bmax.apatch.util.ui.FloatingBarConfig.load(context)
-        isConfigLoaded = true
-    }
-
-    // 为旧配置/主题导入等缺少亮度记录的壁纸补算亮度
     if (preview == null) LaunchedEffect(
         BackgroundConfig.isCustomBackgroundEnabled,
         BackgroundConfig.isMultiBackgroundEnabled,

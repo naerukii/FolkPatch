@@ -68,6 +68,8 @@
     <string name="settings_block_kernelpatch_update">Блокировать обновление KernelPatch</string>
     <string name="settings_block_kernelpatch_update_summary">Не показывать уведомления об обновлении KernelPatch</string>
     <string name="settings_block_androidpatch_update">Блокировать обновление системного патча</string>
+    <string name="settings_github_mirror">Ускорить загрузки с GitHub</string>
+    <string name="settings_github_mirror_summary">Скачивать файлы GitHub через публичное зеркало. Включите, если загрузки постоянно не удаются или идут очень медленно.</string>
     <string name="settings_block_androidpatch_update_summary">Не показывать уведомления об обновлении системного патча (APD)</string>
     <string name="settings_disable_module_update_check">Отключить проверку обновления модулей</string>
     <string name="settings_disable_module_update_check_summary">Отключить автоматическую проверку обновлений для системных модулей</string>
@@ -87,8 +89,6 @@
     <string name="settings_global_namespace_mode">Глобальный режим пространства имён</string>
     <string name="settings_global_namespace_mode_summary">Все root-сессии используют глобальное пространство монтирования</string>
     <string name="settings_clear_super_key_dialog">Вы действительно хотите продолжить?</string>
-    <string name="settings_sucompat">Совместимость со старым su</string>
-    <string name="settings_sucompat_summary">Включить совместимость со старым su (если su не работает)</string>
     <string name="settings_selinux_hide">Скрыть изменение SELinux (Тест)</string>
     <string name="settings_selinux_hide_summary">Скрывает изменения SELinux от обнаружения пользовательскими процессами (эта функция может быть нестабильной). Безопасный режим может отключить эту функцию.</string>
     <string name="settings_selinux_hide_warning_title">Предупреждение</string>
@@ -117,7 +117,6 @@
     <string name="support_or_donate">Поддержка / Пожертвование</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Очистить SuperKey</string>
     <string name="patch_set_superkey">Установить SuperKey</string>
     <string name="home_patch_set_key_desc">Единственные учётные данные для KernelPatch</string>
     <string name="home_patch_next_step">Следующий шаг</string>
@@ -145,6 +144,7 @@
 
     <string name="home_ap_cando_uninstall">Удалить</string>
     <string name="home_ap_cando_reboot">Перезагрузить</string>
+    <string name="home_kp_reboot_confirm">KernelPatch обновлён. Перезагрузить сейчас, чтобы применить изменения?</string>
 
     <string name="patch_title">Патч</string>
 
@@ -194,7 +194,10 @@
     <string name="home_selinux_status_unknown">Неизвестно</string>
 
     <string name="settings_selinux_mode">Режим SELinux</string>
-    <string name="settings_selinux_mode_summary">Выбрать режим принудительного применения SELinux</string>
+    <string name="settings_selinux_mode_summary">Выберите способ применения правил SELinux при загрузке (требуется перезагрузка). Безопасный режим отключает скрытие/обход ядра.</string>
+    <string name="settings_selinux_mode_magiskpolicy">Выкл.</string>
+    <string name="settings_selinux_mode_hide">Скрытие SELinux</string>
+    <string name="settings_selinux_mode_avc">Обход AVC</string>
     <string name="settings_selinux_mode_enforcing">Принудительный (Строгий)</string>
     <string name="settings_selinux_mode_permissive">Разрешающий (Мягкий)</string>
     <string name="settings_selinux_current_mode">Текущий: %s</string>
@@ -406,21 +409,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nЛокально: /sdcard/Pictures/Banners</string>
     <!-- Рынок API -->
     <string name="apm_api_marketplace_title">Маркетплейс API</string>
-    <string name="apm_api_preview">Предпросмотр</string>
     <string name="apm_api_apply">Применить</string>
-    <string name="apm_api_preview_title">Предпросмотр API</string>
     <string name="apm_api_preview_failed">Не удалось загрузить предпросмотр</string>
     <string name="apm_api_url_label">URL API:</string>
     <string name="apm_api_apply_success">Источник API успешно применён</string>
     <string name="apm_api_verifying">Проверка…</string>
     <string name="apm_api_retry">Повторить</string>
     <string name="apm_api_empty">Нет доступных источников API</string>
+    <string name="apm_api_load_failed">Не удалось загрузить источники API</string>
     <string name="settings_banner_custom_opacity">Непрозрачность баннера</string>
     <string name="settings_banner_custom_opacity_summary">Использовать пользовательскую непрозрачность для баннеров вместо режима обоев</string>
     <string name="settings_banner_opacity">Прозрачность баннера</string>
 
-    <string name="settings_donot_store_superkey">Не сохранять SuperKey локально</string>
-    <string name="settings_donot_store_superkey_summary">Аутентифицировать SuperKey каждый раз при запуске менеджера</string>
 
     <string name="mode_select_page_title">Установка</string>
     <string name="mode_select_page_patch_and_install">Патч и установка</string>
@@ -708,21 +708,6 @@ KernelPatch требует образ boot для патча.
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">Массовая установка системных модулей</string>
-    <string name="apm_bulk_install_list_title">Список модулей</string>
-    <string name="apm_bulk_install_add">Добавить модули</string>
-    <string name="apm_bulk_install_empty">Нет добавленных модулей</string>
-    <string name="apm_bulk_install_action">Массовая установка</string>
-    <string name="apm_bulk_install_log_title">Журнал массовой установки</string>
-    <string name="apm_bulk_install_log_start">Начало массовой установки...</string>
-    <string name="apm_bulk_install_log_installing">Установка %1$s</string>
-    <string name="apm_batch_install_full_process">Полный процесс пакетной установки</string>
-    <string name="apm_batch_install_full_process_summary">Пакетная установка модулей системы выполняется с использованием полного процесса</string>
-    <string name="next_module">Следующий модуль</string>
-    <string name="apm_bulk_install_log_installed">Модуль %s установлен.</string>
-    <string name="apm_bulk_install_log_done">Все операции завершены.</string>
-    <string name="apm_bulk_install_first_use_text">Эта функция позволяет устанавливать несколько модулей одновременно. Это быстрый метод установки, подходящий для модулей, которые не требуют операций с кнопками во время установки. Для модулей, требующих взаимодействия с кнопками громкости, пожалуйста, включите режим полной установки в настройках.</string>
-    <string name="apm_bulk_install_remove">Удалить</string>
     <string name="apm_first_use_title">Добро пожаловать в системные модули</string>
     <string name="apm_first_use_text">Добро пожаловать в системные модули, здесь используются модули, совместимые с экосистемой Magisk. Нажмите кнопку в правом нижнем углу, чтобы установить модули. Вы также можете использовать установщик вверху для массовой установки модулей. Также предоставляется функция резервного копирования всех модулей одним нажатием, но обратите внимание, что это решение может не подходить для всех модулей, поэтому делайте свои резервные копии.</string>
 
@@ -935,12 +920,11 @@ KernelPatch требует образ boot для патча.
     <string name="profile_crop_avatar">Обрезать аватар</string>
     <string name="profile_restore_default">Сбросить настройки</string>
     <string name="settings_section_general_basics">Язык и обновления</string>
-    <string name="settings_section_general_interface">Интерфейс и анимация</string>
     <string name="settings_section_general_root">Поведение Root</string>
-    <string name="settings_section_general_mount">Система и монтирование</string>
     <string name="settings_section_general_identity">Идентификация приложения</string>
     <string name="settings_section_general_maintenance">Обслуживание</string>
     <string name="settings_section_behavior_display">Отображение на главном экране</string>
+    <string name="settings_section_behavior_navigation">Навигация</string>
     <string name="settings_section_behavior_actions">Действия и установка</string>
     <string name="settings_section_function_hide">Скрытие и изоляция</string>
     <string name="settings_section_function_root">Функции Root</string>
@@ -1090,10 +1074,6 @@ KernelPatch требует образ boot для патча.
     <string name="save">Сохранить</string>
     <string name="test">Тест</string>
     <string name="webdav_path_label">Путь (напр. /Backup)</string>
-    <string name="webdav_view_logs">Просмотр логов</string>
-    <string name="webdav_backup_logs_title">Логи резервного копирования</string>
-    <string name="webdav_no_logs">Нет логов</string>
-    <string name="webdav_clear_logs">Очистить</string>
     <string name="settings_enable_local_backup">Включить локальное резервное копирование</string>
     <string name="settings_enable_local_backup_summary">Резервное копирование модулей в локальное хранилище (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Закрыть</string>
@@ -1140,7 +1120,7 @@ KernelPatch требует образ boot для патча.
     <string name="script_library_path">Путь: %s</string>
     <string name="script_library_confirm_delete">Подтвердить удаление скрипта?</string>
     <string name="script_library_delete_success">Скрипт удален успешно</string>
-    <string name="script_library_delete_failed">Ошибка удаления скрипта</string>
+    <string name="script_library_delete_failed">Ошибка удаления скрипта: %1$s</string>
     <string name="script_library_add_success">Скрипт добавлен успешно</string>
     <string name="script_library_add_failed">Ошибка добавления скрипта: %s</string>
     <string name="script_library_load_failed">Ошибка загрузки библиотеки скриптов</string>
@@ -1211,8 +1191,6 @@ KernelPatch требует образ boot для патча.
     <string name="theme_download_finalizing">Завершение...</string>
     <string name="settings_predictive_back">Предиктивный жест назад</string>
     <string name="settings_predictive_back_summary">Включить анимацию предиктивного жеста назад (Android 14+)</string>
-    <string name="settings_expressive_motion">Выразительная анимация</string>
-    <string name="settings_expressive_motion_summary">Использовать кривые анимации Material 3 Expressive</string>
 
     <string name="home_device_status_battery_charging">Зарядка</string>
     <string name="home_device_status_cpu_temp">Температура ЦПУ</string>
@@ -1282,9 +1260,6 @@ KernelPatch требует образ boot для патча.
     <string name="settings_no_results">Ничего не найдено</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Классический</string>
-    <string name="color_generation_custom">Пользовательский</string>
-    <string name="color_generation_label">Режим цвета</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1396,4 +1371,72 @@ KernelPatch требует образ boot для патча.
     <string name="sort_desc">По убыванию</string>
     <string name="guide_about_entry_title">Показать приветственное руководство снова</string>
     <string name="guide_about_entry_summary">Повторить знакомство при первом запуске</string>
+    <string name="mode_select_page_ota_url">Извлечь и пропатчить из OTA-ссылки</string>
+    <string name="mode_select_page_ota_url_summary">Скачать образ boot из OTA-архива и пропатчить его напрямую</string>
+    <string name="patch_ota_dialog_title">Извлечь и пропатчить из OTA-ссылки</string>
+    <string name="patch_ota_url_label">OTA-ссылка</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Введите корректный адрес http:// или https://</string>
+    <string name="security_biometric_summary">Подтвердите с помощью сильной биометрии, зарегистрированной на этом устройстве.</string>
+    <string name="security_biometric_title">Проверка по отпечатку пальца</string>
+    <string name="security_biometric_unavailable">Сильная биометрия недоступна или заблокирована. Повторите попытку позже или зарегистрируйте отпечаток пальца в настройках устройства.</string>
+    <string name="security_targets_section">Действия для подтверждения</string>
+    <string name="security_storage_error">Не удалось прочитать или сохранить данные аутентификации. Изменения запрещены.</string>
+    <string name="security_target_module_disable">Отключение модуля</string>
+    <string name="security_target_module_flash">Прошивка раздела</string>
+    <string name="security_target_module_install">Установка модуля</string>
+    <string name="security_target_module_uninstall">Удаление модуля</string>
+    <string name="security_target_protected_summary">Подтверждается способом по умолчанию.</string>
+    <string name="security_target_reboot">Перезагрузка</string>
+    <string name="backup_section_targets">Назначения</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Содержимое</string>
+    <string name="backup_local_enabled">Локальная копия</string>
+    <string name="backup_local_summary">Запись в Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">Копия на WebDAV</string>
+    <string name="backup_open_folder">Открыть папку копий</string>
+    <string name="backup_before_flash">Копия перед прошивкой</string>
+    <string name="backup_before_flash_summary">Снимок разделов и модулей, которые заменяет прошивка</string>
+    <string name="backup_allowlist">Белый список</string>
+    <string name="backup_partitions">Разделы</string>
+    <string name="backup_no_partitions">На этом устройстве нет загрузочных разделов</string>
+    <string name="backup_partition_boot_summary">Ядро и ramdisk; нужны для восстановления после цикла загрузки</string>
+    <string name="backup_partition_init_boot_summary">Обычный ramdisk на устройствах с отдельным init_boot</string>
+    <string name="backup_partition_vendor_boot_summary">Ramdisk производителя; восстанавливается на части устройств</string>
+    <string name="backup_now">Создать копию</string>
+    <string name="backup_running">Копирование…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Имя пользователя</string>
+    <string name="backup_webdav_password">Пароль</string>
+    <string name="backup_webdav_password_set">Пароль сохранён</string>
+    <string name="backup_webdav_path">Путь</string>
+    <string name="backup_webdav_test">Проверить подключение</string>
+    <string name="backup_webdav_testing">Проверка…</string>
+    <string name="backup_webdav_test_success">Подключение успешно</string>
+    <string name="backup_webdav_test_failed">Не удалось подключиться</string>
+    <string name="backup_open_list">Список копий</string>
+    <string name="backup_list_empty">Копий пока нет</string>
+    <string name="backup_list_loading">Поиск копий…</string>
+    <string name="backup_kind_module">Модули</string>
+    <string name="backup_kind_allowlist">Белый список</string>
+    <string name="backup_kind_boot">Загрузочные образы</string>
+    <string name="backup_target_local">Локально</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Назначения не включены</string>
+    <string name="backup_restored">Восстановлено: %s</string>
+    <string name="backup_deleted">Удалено: %s</string>
+    <string name="backup_delete_title">Удалить эту копию?</string>
+    <string name="backup_result">Записано %1$d, пропущено %2$d, ошибок %3$d</string>
+    <string name="backup_modules">Модули</string>
+    <string name="backup_modules_summary">Архивируются перед прошивкой из выбранных установщиков</string>
+    <string name="backup_webdav_browse">Просмотреть сервер</string>
+    <string name="backup_partition_boot">Загрузочный образ</string>
+    <string name="backup_partition_init_boot">Образ init_boot</string>
+    <string name="backup_partition_vendor_boot">Образ загрузки производителя</string>
+    <string name="backup_action_restore">Восстановить</string>
+    <string name="backup_restore_image_title">Восстановить загрузочный образ?</string>
+    <string name="backup_restore_image_message">Восстановление %1$s перезапишет соответствующий загрузочный раздел.</string>
+    <string name="folk_banner_custom_info_update_failed">Не удалось обновить сведения о модуле</string>
+    <string name="webui_download_complete">Загружено %1$s</string>
+    <string name="webui_download_failed">Ошибка загрузки: %1$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.superuser
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 import me.bmax.apatch.util.ui.APDialogBlurBehindUtils.Companion.setupWindowBlurListener
@@ -48,7 +49,7 @@ fun BatchActionConfirmDialog(
     }
     val cancelText = stringResource(android.R.string.cancel)
 
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = onDismiss,
         width = FolkDimens.Size320,
         shape = FolkShape.Corner20,
@@ -74,10 +75,10 @@ fun BatchActionConfirmDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) {
+                FolkTextButton(onClick = onDismiss) {
                     Text(text = cancelText)
                 }
-                TextButton(onClick = onConfirm) {
+                FolkTextButton(onClick = onConfirm) {
                     Text(text = confirmText)
                 }
             }
@@ -99,7 +100,7 @@ fun AppActionDialog(
     val forceStopText = stringResource(R.string.su_app_action_force_stop)
     val cancelText = stringResource(android.R.string.cancel)
 
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = onDismiss,
         width = FolkDimens.Size320,
         shape = FolkShape.Corner20,
@@ -129,13 +130,13 @@ fun AppActionDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) {
+                FolkTextButton(onClick = onDismiss) {
                     Text(text = cancelText)
                 }
-                TextButton(onClick = onLaunch) {
+                FolkTextButton(onClick = onLaunch) {
                     Text(text = launchText)
                 }
-                TextButton(onClick = onForceStop) {
+                FolkTextButton(onClick = onForceStop) {
                     Text(text = forceStopText)
                 }
             }

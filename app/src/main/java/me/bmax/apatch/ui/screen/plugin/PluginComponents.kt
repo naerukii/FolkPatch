@@ -1,5 +1,9 @@
 package me.bmax.apatch.ui.screen.plugin
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkFilledTonalButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 
@@ -25,7 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.*
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.ui.component.folk.FolkStateView
 import me.bmax.apatch.ui.theme.DisplaySettings
 import me.bmax.apatch.ui.viewmodel.PluginViewModel
@@ -154,8 +158,8 @@ fun PluginConfigSheet(model: PluginViewModel) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(enabled = plugin.id !in model.pending, onClick = model::dismissConfig) { Text(stringResource(android.R.string.cancel)) }
-                FilledTonalButton(enabled = enabled && (model.configValues != model.savedConfigValues || model.configDeleted.isNotEmpty()), onClick = model::saveConfig) { Text(stringResource(R.string.plugin_save)) }
+                FolkTextButton(enabled = plugin.id !in model.pending, onClick = model::dismissConfig) { Text(stringResource(android.R.string.cancel)) }
+                FolkFilledTonalButton(enabled = enabled && (model.configValues != model.savedConfigValues || model.configDeleted.isNotEmpty()), onClick = model::saveConfig) { Text(stringResource(R.string.plugin_save)) }
             }
         }
     }
@@ -205,13 +209,13 @@ fun PluginLogSheet(model: PluginViewModel) {
 @Composable
 fun PluginUninstallDialog(model: PluginViewModel) {
     val plugin = model.confirmUninstall ?: return
-    ExpressiveDialog(onDismissRequest = { model.confirmUninstall = null }) {
+    FolkDialogSurface(onDismissRequest = { model.confirmUninstall = null }) {
         Column(Modifier.padding(FolkDimens.Size24), verticalArrangement = Arrangement.spacedBy(FolkDimens.Size16)) {
             Text(stringResource(R.string.plugin_uninstall), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.plugin_uninstall_confirm, plugin.name))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { model.confirmUninstall = null }) { Text(stringResource(android.R.string.cancel)) }
-                TextButton(onClick = model::uninstall, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.plugin_uninstall)) }
+                FolkTextButton(onClick = { model.confirmUninstall = null }) { Text(stringResource(android.R.string.cancel)) }
+                FolkTextButton(onClick = model::uninstall, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.plugin_uninstall)) }
             }
         }
     }

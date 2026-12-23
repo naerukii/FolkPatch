@@ -65,6 +65,8 @@
     <string name="settings_block_kernelpatch_update">Bloquear atualização do KernelPatch</string>
     <string name="settings_block_kernelpatch_update_summary">Não mostrar notificações de atualização do KernelPatch</string>
     <string name="settings_block_androidpatch_update">Bloquear atualização do patch do sistema</string>
+    <string name="settings_github_mirror">Acelerar downloads do GitHub</string>
+    <string name="settings_github_mirror_summary">Baixe arquivos do GitHub por um espelho público. Ative quando os downloads falharem ou estiverem muito lentos.</string>
     <string name="settings_block_androidpatch_update_summary">Não mostrar notificações de atualização do patch do sistema (APD)</string>
     <string name="settings_disable_module_update_check">Desativar verificação de atualização de módulos</string>
     <string name="settings_disable_module_update_check_summary">Desativar verificação automática de atualizações para módulos do sistema</string>
@@ -84,8 +86,6 @@
     <string name="settings_global_namespace_mode">Modo Namespace Global</string>
     <string name="settings_global_namespace_mode_summary">Todas as sessões root usam o namespace de montagem global</string>
     <string name="settings_clear_super_key_dialog">Você realmente deseja prosseguir?</string>
-    <string name="settings_sucompat">Compatibilidade su legada</string>
-    <string name="settings_sucompat_summary">Ativar compatibilidade su (para quando su não funciona)</string>
     <string name="settings_selinux_hide">Ocultar modificação do SELinux (Teste)</string>
     <string name="settings_selinux_hide_summary">Oculta as alterações do SELinux para não serem detectadas por processos do usuário (este recurso pode ser instável). O modo de segurança pode desativar este recurso.</string>
     <string name="settings_selinux_hide_warning_title">Aviso</string>
@@ -142,7 +142,6 @@
     <string name="support_or_donate">Apoiar / Doar</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Limpar SuperKey</string>
     <string name="patch_set_superkey">Definir SuperKey</string>
     <string name="home_patch_set_key_desc">Única credencial para o KernelPatch</string>
     <string name="home_patch_next_step">Próximo passo</string>
@@ -170,6 +169,7 @@
 
     <string name="home_ap_cando_uninstall">Desinstalar</string>
     <string name="home_ap_cando_reboot">Reiniciar</string>
+    <string name="home_kp_reboot_confirm">KernelPatch foi atualizado. Reiniciar agora para aplicar?</string>
 
     <string name="patch_title">Patch</string>
 
@@ -220,7 +220,10 @@
     <string name="home_selinux_status_unknown">Desconhecido</string>
 
     <string name="settings_selinux_mode">Modo SELinux</string>
-    <string name="settings_selinux_mode_summary">Selecionar modo de imposição do SELinux</string>
+    <string name="settings_selinux_mode_summary">Escolha como as regras do SELinux são aplicadas na inicialização (requer reinicialização). O modo de segurança desativa a ocultação/bypass do kernel.</string>
+    <string name="settings_selinux_mode_magiskpolicy">Desligado</string>
+    <string name="settings_selinux_mode_hide">Ocultar SELinux</string>
+    <string name="settings_selinux_mode_avc">Ignorar AVC</string>
     <string name="settings_selinux_mode_enforcing">Enforcing (Restrito)</string>
     <string name="settings_selinux_mode_permissive">Permissive (Permissivo)</string>
     <string name="settings_selinux_current_mode">Atual: %s</string>
@@ -411,21 +414,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLocal: /sdcard/Pictures/Banners</string>
     <!-- Marketplace de API -->
     <string name="apm_api_marketplace_title">Marketplace de API</string>
-    <string name="apm_api_preview">Visualizar</string>
     <string name="apm_api_apply">Aplicar</string>
-    <string name="apm_api_preview_title">Visualização de API</string>
     <string name="apm_api_preview_failed">Falha ao carregar visualização</string>
     <string name="apm_api_url_label">URL da API:</string>
     <string name="apm_api_apply_success">Fonte de API aplicada com sucesso</string>
     <string name="apm_api_verifying">Verificando…</string>
     <string name="apm_api_retry">Tentar novamente</string>
     <string name="apm_api_empty">Nenhuma fonte de API disponível</string>
+    <string name="apm_api_load_failed">Falha ao carregar as fontes de API</string>
     <string name="settings_banner_custom_opacity">Opacidade do banner</string>
     <string name="settings_banner_custom_opacity_summary">Usar opacidade personalizada para banners em vez de seguir o modo de papel de parede</string>
     <string name="settings_banner_opacity">Transparência do banner</string>
 
-    <string name="settings_donot_store_superkey">Não armazenar SuperKey localmente</string>
-    <string name="settings_donot_store_superkey_summary">Autenticar a SuperKey toda vez que o gerenciador iniciar</string>
 
     <string name="mode_select_page_title">Instalar</string>
     <string name="mode_select_page_patch_and_install">Aplicar Patch e Instalar</string>
@@ -721,21 +721,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="apm_copy_list_success">Lista de módulos copiada</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">Instalação em Lote de Módulos do Sistema</string>
-    <string name="apm_bulk_install_list_title">Lista de Módulos</string>
-    <string name="apm_bulk_install_add">Adicionar Módulos</string>
-    <string name="apm_bulk_install_empty">Nenhum módulo adicionado</string>
-    <string name="apm_bulk_install_action">Instalar em Lote</string>
-    <string name="apm_bulk_install_log_title">Log da Instalação em Lote</string>
-    <string name="apm_bulk_install_log_start">Iniciando instalação em lote...</string>
-    <string name="apm_bulk_install_log_installing">Instalando %1$s</string>
-    <string name="apm_batch_install_full_process">Processo de instalação em lote completo</string>
-    <string name="apm_batch_install_full_process_summary">A instalação em lote de módulos do sistema é realizada usando o processo completo</string>
-    <string name="next_module">Próximo módulo</string>
-    <string name="apm_bulk_install_log_installed">Módulo %s instalado.</string>
-    <string name="apm_bulk_install_log_done">Todas as operações concluídas.</string>
-    <string name="apm_bulk_install_first_use_text">Este recurso permite instalar vários módulos de uma vez. É um método rápido adequado para módulos que não envolvem operações de tecla durante a instalação. Para módulos que exigem interações com as teclas de volume, ative o modo de instalação completa nas configurações.</string>
-    <string name="apm_bulk_install_remove">Remover</string>
     <string name="apm_first_use_title">Bem-vindo aos Módulos de Sistema</string>
     <string name="apm_first_use_text">Bem-vindo aos Módulos de Sistema. Aqui são usados módulos compatíveis com o ecossistema Magisk. Clique no botão no canto inferior direito para instalar módulos. Você também pode usar o instalador no topo para instalação em lote. Um recurso para backup de todos os módulos com um clique também é fornecido, mas note que esta solução pode não ser adequada para todos os módulos, então faça seus próprios backups.</string>
 
@@ -930,12 +915,11 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="profile_crop_avatar">Recortar avatar</string>
     <string name="profile_restore_default">Restaurar padrão</string>
     <string name="settings_section_general_basics">Idioma e atualizações</string>
-    <string name="settings_section_general_interface">Interface e animação</string>
     <string name="settings_section_general_root">Comportamento do Root</string>
-    <string name="settings_section_general_mount">Sistema e montagem</string>
     <string name="settings_section_general_identity">Identidade do app</string>
     <string name="settings_section_general_maintenance">Manutenção</string>
     <string name="settings_section_behavior_display">Tela inicial</string>
+    <string name="settings_section_behavior_navigation">Navegação</string>
     <string name="settings_section_behavior_actions">Ações e instalação</string>
     <string name="settings_section_function_hide">Ocultar e isolar</string>
     <string name="settings_section_function_root">Recursos do Root</string>
@@ -1089,10 +1073,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="save">Salvar</string>
     <string name="test">Testar</string>
     <string name="webdav_path_label">Caminho (ex. /Backup)</string>
-    <string name="webdav_view_logs">Ver logs</string>
-    <string name="webdav_backup_logs_title">Logs de Backup</string>
-    <string name="webdav_no_logs">Sem logs</string>
-    <string name="webdav_clear_logs">Limpar</string>
     <string name="settings_enable_local_backup">Ativar backup local</string>
     <string name="settings_enable_local_backup_summary">Backup de módulos para armazenamento local (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Fechar</string>
@@ -1139,7 +1119,7 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="script_library_path">Caminho: %s</string>
     <string name="script_library_confirm_delete">Confirmar exclusão do script?</string>
     <string name="script_library_delete_success">Script excluído com sucesso</string>
-    <string name="script_library_delete_failed">Falha ao excluir script</string>
+    <string name="script_library_delete_failed">Falha ao excluir script: %1$s</string>
     <string name="script_library_add_success">Script adicionado com sucesso</string>
     <string name="script_library_add_failed">Falha ao adicionar script: %s</string>
     <string name="script_library_load_failed">Falha ao carregar biblioteca de scripts</string>
@@ -1212,8 +1192,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="theme_download_finalizing">Finalizando...</string>
     <string name="settings_predictive_back">Gesto de voltar preditivo</string>
     <string name="settings_predictive_back_summary">Ativar animação do gesto de voltar preditivo do Android 14+</string>
-    <string name="settings_expressive_motion">Movimento expressivo</string>
-    <string name="settings_expressive_motion_summary">Usar as curvas de movimento do Material 3 Expressive</string>
 
     <string name="home_device_status_battery_charging">Carregando</string>
     <string name="home_device_status_cpu_temp">Temp. CPU</string>
@@ -1283,9 +1261,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="settings_no_results">Nenhum resultado</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Clássico</string>
-    <string name="color_generation_custom">Personalizado</string>
-    <string name="color_generation_label">Modo de cor</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1397,4 +1372,72 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="sort_desc">Decrescente</string>
     <string name="guide_about_entry_title">Mostrar novamente o guia de boas-vindas</string>
     <string name="guide_about_entry_summary">Reproduzir a introdução da primeira inicialização</string>
+    <string name="mode_select_page_ota_url">Extrair e aplicar patch a partir de uma URL OTA</string>
+    <string name="mode_select_page_ota_url_summary">Baixe a imagem de boot de um zip OTA e aplique o patch diretamente</string>
+    <string name="patch_ota_dialog_title">Extrair e aplicar patch da URL OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Insira uma URL http:// ou https:// válida</string>
+    <string name="security_biometric_summary">Verifique com uma biometria forte cadastrada neste dispositivo.</string>
+    <string name="security_biometric_title">Verificação por impressão digital</string>
+    <string name="security_biometric_unavailable">A verificação biométrica forte não está disponível ou está bloqueada. Tente novamente mais tarde ou cadastre uma impressão digital nas configurações do dispositivo.</string>
+    <string name="security_targets_section">Itens a verificar</string>
+    <string name="security_storage_error">Não foi possível ler ou salvar os dados de autenticação. Nenhuma alteração é permitida.</string>
+    <string name="security_target_module_disable">Desativação de módulos</string>
+    <string name="security_target_module_flash">Gravar uma partição</string>
+    <string name="security_target_module_install">Instalação de módulos</string>
+    <string name="security_target_module_uninstall">Remoção de módulos</string>
+    <string name="security_target_protected_summary">Verifica com o método padrão.</string>
+    <string name="security_target_reboot">Reiniciar</string>
+    <string name="backup_section_targets">Destinos</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Conteúdo</string>
+    <string name="backup_local_enabled">Backup local</string>
+    <string name="backup_local_summary">Gravar em Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">Backup WebDAV</string>
+    <string name="backup_open_folder">Abrir pasta de backup</string>
+    <string name="backup_before_flash">Backup antes de flashar</string>
+    <string name="backup_before_flash_summary">Instantâneo das partições e módulos que o flash substitui</string>
+    <string name="backup_allowlist">Lista de permissões</string>
+    <string name="backup_partitions">Partições</string>
+    <string name="backup_no_partitions">Este dispositivo não expõe partições de boot</string>
+    <string name="backup_partition_boot_summary">Kernel e ramdisk; necessários para recuperar de um loop de boot</string>
+    <string name="backup_partition_init_boot_summary">Ramdisk genérico em dispositivos com init_boot separado</string>
+    <string name="backup_partition_vendor_boot_summary">Ramdisk do fabricante; restaurado por alguns dispositivos</string>
+    <string name="backup_now">Fazer backup agora</string>
+    <string name="backup_running">Fazendo backup…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Nome de usuário</string>
+    <string name="backup_webdav_password">Senha</string>
+    <string name="backup_webdav_password_set">Uma senha está salva</string>
+    <string name="backup_webdav_path">Caminho</string>
+    <string name="backup_webdav_test">Testar conexão</string>
+    <string name="backup_webdav_testing">Testando…</string>
+    <string name="backup_webdav_test_success">Conexão bem-sucedida</string>
+    <string name="backup_webdav_test_failed">Falha na conexão</string>
+    <string name="backup_open_list">Lista de backups</string>
+    <string name="backup_list_empty">Ainda não há backups</string>
+    <string name="backup_list_loading">Procurando backups…</string>
+    <string name="backup_kind_module">Módulos</string>
+    <string name="backup_kind_allowlist">Lista de permissões</string>
+    <string name="backup_kind_boot">Imagens de boot</string>
+    <string name="backup_target_local">Local</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Nenhum destino ativado</string>
+    <string name="backup_restored">%s restaurado</string>
+    <string name="backup_deleted">%s excluído</string>
+    <string name="backup_delete_title">Excluir este backup?</string>
+    <string name="backup_result">Gravados %1$d, ignorados %2$d, falharam %3$d</string>
+    <string name="backup_modules">Módulos</string>
+    <string name="backup_modules_summary">Arquivados antes de flashar a partir dos instaladores escolhidos</string>
+    <string name="backup_webdav_browse">Explorar servidor</string>
+    <string name="backup_partition_boot">Imagem de boot</string>
+    <string name="backup_partition_init_boot">Imagem init_boot</string>
+    <string name="backup_partition_vendor_boot">Imagem de boot do fabricante</string>
+    <string name="backup_action_restore">Restaurar</string>
+    <string name="backup_restore_image_title">Restaurar a imagem de inicialização?</string>
+    <string name="backup_restore_image_message">Restaurar %1$s substituirá a partição de inicialização correspondente.</string>
+    <string name="folk_banner_custom_info_update_failed">Não foi possível atualizar as informações do módulo</string>
+    <string name="webui_download_complete">Baixado %1$s</string>
+    <string name="webui_download_failed">Falha ao baixar: %1$s</string>
 </resources>

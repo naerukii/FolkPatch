@@ -1,5 +1,6 @@
 package me.bmax.apatch.ui.screen.misc
 
+import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,17 +37,15 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SegmentedChevron
 import me.bmax.apatch.ui.component.WelcomeGuideDialog
 import me.bmax.apatch.ui.component.folk.FolkScaffold
 import me.bmax.apatch.ui.component.folk.FolkTitleStyle
+import me.bmax.apatch.ui.component.folk.folkSegmentedListItemColors
 import me.bmax.apatch.util.Version
 
 private sealed interface AboutIcon {
@@ -82,9 +81,8 @@ private fun AboutIcon.Icon() {
     }
 }
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun AboutScreen(navigator: DestinationsNavigator) {
+fun AboutScreen(navigator: Navigator) {
     val uriHandler = LocalUriHandler.current
     var showGuide by remember { mutableStateOf(false) }
     FolkScaffold(
@@ -101,18 +99,18 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                        .padding(vertical = 48.dp),
+                        .padding(horizontal = FolkDimens.Size12)
+                        .padding(vertical = FolkDimens.Size48),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.about_icon_anime),
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(80.dp)
+                        modifier = Modifier.size(FolkDimens.Size80)
                     )
                     Text(
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier.padding(top = FolkDimens.Size12),
                         text = stringResource(id = R.string.app_name),
                         fontWeight = FontWeight.Medium,
                         fontSize = MaterialTheme.typography.headlineMedium.fontSize
@@ -132,7 +130,7 @@ fun AboutScreen(navigator: DestinationsNavigator) {
             }
             item {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = FolkDimens.Size16, vertical = FolkDimens.Size8),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
                     AboutLinks.forEachIndexed { index, link ->
@@ -141,13 +139,13 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                             leadingContent = { link.icon.Icon() },
                             content = { Text(stringResource(link.labelRes)) },
                             trailingContent = { SegmentedChevron() },
-                            colors = ListItemDefaults.segmentedColors(),
+                            colors = folkSegmentedListItemColors(),
                             onClick = { uriHandler.openUri(link.url) },
                         )
                     }
                 }
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = FolkDimens.Size16, vertical = FolkDimens.Size8),
                 ) {
                     SegmentedListItem(
                         leadingContent = {
@@ -164,7 +162,7 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                         },
                         trailingContent = { SegmentedChevron() },
                         shapes = ListItemDefaults.segmentedShapes(0, 1),
-                        colors = ListItemDefaults.segmentedColors(),
+                        colors = folkSegmentedListItemColors(),
                         onClick = { showGuide = true },
                     )
                 }

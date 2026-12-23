@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -22,9 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.folk.FolkLoadingIndicator
 import me.bmax.apatch.ui.component.OnlineModuleCard
@@ -38,9 +37,8 @@ import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun OnlineKPMScreen(navigator: DestinationsNavigator) {
+fun OnlineKPMScreen(navigator: Navigator) {
     val viewModel = viewModel<OnlineKPMViewModel>()
     val context = LocalContext.current
 
@@ -79,7 +77,7 @@ private fun OnlineKPMContent(
                 icon = Icons.Outlined.Warning,
                 tone = FolkStateTone.Critical,
                 action = {
-                    Button(onClick = { viewModel.fetchModules() }) {
+                    FolkButton(onClick = { viewModel.fetchModules() }) {
                         Text(stringResource(R.string.retry))
                     }
                 },

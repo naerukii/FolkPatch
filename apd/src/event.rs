@@ -101,6 +101,54 @@ fn migrate_legacy_feature_paths() {
     let _ = fs::remove_dir("/data/adb/fp");
 }
 
+fn add_config_value(content: &str, key: &str, value: &str) -> Option<String> {
+    let has_key = content.lines().any(|line| {
+        let line = line.trim();
+        !line.starts_with('#')
+            && line
+                .split_once('=')
+                .is_some_and(|(key_name, _)| key_name.trim() == key)
+    });
+    if has_key {
+        return None;
+    }
+    let mut updated = content.to_string();
+    if !updated.is_empty() && !updated.ends_with('\n') {
+        updated.push('\n');
+    }
+    updated.push_str(&format!("{key}={value}\n"));
+    Some(updated)
+}
+
+fn migrate_legacy_kernel_config() {
+    let mut content = fs::read_to_string(defs::CONFIG_FILE).unwrap_or_default();
+    let mut changed = false;
+    if Path::new(defs::LEGACY_SELINUX_HIDE_FILE).exists()
+        && let Some(updated) = add_config_value(&content, "selinux_mode", "selinux_hide")
+    {
+        content = updated;
+        changed = true;
+    }
+    if let Ok(raw) = fs::read_to_string(defs::LEGACY_GLOBAL_NAMESPACE_FILE)
+        && matches!(raw.trim(), "1" | "true")
+        && let Some(updated) = add_config_value(&content, "global_namespace", "1")
+    {
+        content = updated;
+        changed = true;
+    }
+    if changed {
+        if let Some(parent) = Path::new(defs::CONFIG_FILE).parent()
+            && let Err(error) = fs::create_dir_all(parent)
+        {
+            warn!("create kernel config directory failed: {error}");
+            return;
+        }
+        if let Err(error) = fs::write(defs::CONFIG_FILE, content) {
+            warn!("kernel config migration failed: {error}");
+        }
+    }
+}
+
 fn uts_is_active() -> bool {
     let Ok(raw) = fs::read_to_string(defs::UTS_SPOOF_CONFIG_FILE) else {
         return false;
@@ -282,6 +330,7 @@ fn disable_all_modules_safe() {
 pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     info!("post-fs-data");
     migrate_legacy_feature_paths();
+    migrate_legacy_kernel_config();
     utils::umask(0);
     report_kernel(superkey.clone(), "post-fs-data", "before");
 
@@ -290,14 +339,20 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     }
 
     init_load_su_path(&superkey);
-    supercall::apply_sucompat(&superkey);
 
-    let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])?;
-    sepol.magisk_rules();
-    apply_folkpatch_extra_rules(&mut sepol);
-    sepol
-        .to_file("/sys/fs/selinux/load")
-        .context("Cannot apply policy")?;
+    if crate::sepolicy::is_avc_mode() {
+        info!("avc_mode enabled, loading minimal base root IPC rules via kernel AVC engine");
+        if let Err(e) = crate::avc_policy::init_base_root_rules(superkey.as_deref()) {
+            warn!("init avc base root rules failed: {e}");
+        }
+    } else {
+        let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])?;
+        sepol.magisk_rules();
+        apply_folkpatch_extra_rules(&mut sepol);
+        sepol
+            .to_file("/sys/fs/selinux/load")
+            .context("Cannot apply policy")?;
+    }
 
     info!("Re-privilege apd profile after injecting sepolicy");
     supercall::privilege_apd_profile(&superkey);
@@ -369,17 +424,32 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     }
 
     // load sepolicy.rule
-    if module::load_sepolicy_rule().is_err() {
+    if crate::sepolicy::is_avc_mode() {
+        if let Err(e) = module::load_sepolicy_rule_avc(superkey.as_deref()) {
+            warn!("load avc sepolicy.rule failed: {e}");
+        }
+    } else if module::load_sepolicy_rule().is_err() {
         warn!("load sepolicy.rule failed");
     }
-    let magic_mount_enabled = Path::new(defs::MAGIC_MOUNT_FILE).exists();
-    if magic_mount_enabled {
-        info!("Folk Mount API enabled; deferring mount to post-mount");
-    } else {
-        info!("Magic Mount disabled");
-        if let Err(e) = metamodule::exec_mount_script(module_dir) {
-            warn!("execute metamodule mount failed: {e}");
+    let mount_provider = match crate::folk_mount::resolve_provider() {
+        Ok(provider) => provider,
+        Err(e) => {
+            warn!("Folk Mount mode unreadable, using the built-in engine: {e:#}");
+            crate::folk_mount::Provider::Builtin
         }
+    };
+    let mut metamodule_error = None;
+    match mount_provider {
+        crate::folk_mount::Provider::Metamodule => {
+            if let Err(e) = metamodule::exec_mount_script(module_dir) {
+                warn!("execute metamodule mount failed: {e}");
+                metamodule_error = Some(format!("{e:#}"));
+            }
+        }
+        crate::folk_mount::Provider::Builtin => {
+            info!("Folk Mount: built-in engine deferred to post-mount");
+        }
+        crate::folk_mount::Provider::None => info!("Folk Mount: mounting is off"),
     }
 
     if let Err(error) = crate::boot_hide::apply(superkey.clone()) {
@@ -407,9 +477,31 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
 
     run_stage("post-mount", superkey.clone(), true);
 
-    if magic_mount_enabled && let Err(e) = crate::magic_mount::magic_mount(defs::AP_OVERLAY_SOURCE)
-    {
-        log::error!("Folk Mount failed: {e}");
+    match mount_provider {
+        crate::folk_mount::Provider::Builtin => {
+            match crate::magic_mount::magic_mount(defs::AP_OVERLAY_SOURCE) {
+                Ok(true) => crate::folk_mount::record_provider(mount_provider, "mounted", None),
+                Ok(false) => crate::folk_mount::record_provider(mount_provider, "noop", None),
+                Err(e) => {
+                    log::error!("Folk Mount failed: {e:#}");
+                    crate::folk_mount::record_provider(
+                        mount_provider,
+                        "failed",
+                        Some(format!("{e:#}")),
+                    );
+                }
+            }
+        }
+        crate::folk_mount::Provider::Metamodule => {
+            if let Some(error) = metamodule_error {
+                crate::folk_mount::record_provider(mount_provider, "failed", Some(error));
+            } else {
+                crate::folk_mount::record_provider(mount_provider, "mounted", None);
+            }
+        }
+        crate::folk_mount::Provider::None => {
+            crate::folk_mount::record_provider(mount_provider, "disabled", None);
+        }
     }
 
     // Modules are mounted here, so their libraries are visible to the monitor and daemons it
@@ -467,7 +559,6 @@ fn run_stage(stage: &str, superkey: Option<String>, block: bool) {
 pub fn on_services(superkey: Option<String>) -> Result<()> {
     info!("services");
     migrate_legacy_feature_paths();
-    supercall::apply_sucompat(&superkey);
 
     if Path::new(defs::UTS_SPOOF_RETRY_FILE).exists() {
         info!("Retrying deferred UTS spoof apply from services stage");
@@ -507,7 +598,6 @@ fn run_uid_monitor() {
 pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     info!("boot-completed");
     migrate_legacy_feature_paths();
-    supercall::apply_sucompat(&superkey);
 
     // Clear UTS spoof boot safety flag — boot completed successfully
     if Path::new(defs::UTS_SPOOF_BOOT_PENDING).exists() {
@@ -557,8 +647,6 @@ pub fn on_manager_boot_completed(superkey: Option<String>) -> Result<()> {
         info!("Manager boot fallback invoked without explicit authentication key");
         Some("su".to_string())
     });
-
-    supercall::apply_sucompat(&superkey);
 
     if Path::new(defs::UTS_SPOOF_BOOT_PENDING).exists() {
         let _ = std::fs::remove_file(defs::UTS_SPOOF_BOOT_PENDING);
@@ -762,5 +850,33 @@ fn wait_boot_completed(timeout: Duration) {
         }
         thread::sleep(step);
         waited += step;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::add_config_value;
+
+    #[test]
+    fn adds_config_value_preserving_existing_entries() {
+        assert_eq!(
+            add_config_value("foo=bar", "selinux_mode", "selinux_hide").as_deref(),
+            Some("foo=bar\nselinux_mode=selinux_hide\n")
+        );
+        assert_eq!(
+            add_config_value("foo=bar\n", "global_namespace", "1").as_deref(),
+            Some("foo=bar\nglobal_namespace=1\n")
+        );
+        assert_eq!(
+            add_config_value("", "selinux_mode", "selinux_hide").as_deref(),
+            Some("selinux_mode=selinux_hide\n")
+        );
+    }
+
+    #[test]
+    fn keeps_existing_config_key() {
+        assert_eq!(add_config_value("selinux_mode=magiskpolicy\n", "selinux_mode", "selinux_hide"), None);
+        assert_eq!(add_config_value(" selinux_mode = avc_mode\n", "selinux_mode", "selinux_hide"), None);
+        assert_eq!(add_config_value("global_namespace=0\n", "global_namespace", "1"), None);
     }
 }

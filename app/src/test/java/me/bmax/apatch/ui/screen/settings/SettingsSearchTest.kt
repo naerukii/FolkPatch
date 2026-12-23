@@ -16,8 +16,11 @@ class SettingsSearchTest {
         assertEquals(SettingCategory.BEHAVIOR, categories["appearance_nav_scheme"])
         assertEquals(SettingCategory.BEHAVIOR, categories["appearance_banner"])
         assertEquals(SettingCategory.BEHAVIOR, categories["module_more_info"])
-        assertEquals(SettingCategory.AUTHENTICATION, categories["security_biometric_login"])
-        assertEquals(SettingCategory.SECURITY, categories["security_clear_superkey"])
+        assertEquals(SettingCategory.AUTHENTICATION, categories["security_biometric"])
+        assertEquals(SettingCategory.AUTHENTICATION, categories["security_target_module_install"])
+        assertEquals(SettingCategory.AUTHENTICATION, categories["security_target_reboot"])
+        assertEquals(SettingCategory.SECURITY, categories["general_selinux_mode"])
+        assertEquals(SettingCategory.SECURITY, categories["general_reset_su_path"])
         assertEquals(SettingCategory.HUB, categories["general_send_log"])
         assertEquals("theme", SettingsRegistry.appearanceSection("appearance_switch_icon"))
         assertEquals("theme", SettingsRegistry.appearanceSection("appearance_discrete_slider"))
@@ -75,12 +78,11 @@ class SettingsSearchTest {
     @Test
     fun backupAndAuthenticationSearchRespectParentOptions() {
         val ready = SettingsAvailability(State.KERNELPATCH_INSTALLED, State.ANDROIDPATCH_INSTALLED, true)
-        val webDav = SettingEntry("backup_webdav", 0, category = SettingCategory.BACKUP)
-        val strong = SettingEntry("security_strong_biometric", 0, category = SettingCategory.SECURITY)
+        val webDav = SettingEntry("backup_webdav_url", 0, category = SettingCategory.BACKUP)
+        val biometric = SettingEntry("security_biometric", 0, category = SettingCategory.AUTHENTICATION)
         assertFalse(isSearchableSetting(webDav, ready))
         assertTrue(isSearchableSetting(webDav, ready, cloudBackup = true))
-        assertFalse(isSearchableSetting(strong, ready, canAuthenticate = true))
-        assertTrue(isSearchableSetting(strong, ready, canAuthenticate = true, biometricLogin = true))
+        assertTrue(isSearchableSetting(biometric, ready))
     }
 
     @Test

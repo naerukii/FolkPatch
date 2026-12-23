@@ -1,5 +1,10 @@
 package me.bmax.apatch.ui.screen.theme
 
+import me.bmax.apatch.ui.theme.tokens.FolkDimens
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,9 +21,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -35,11 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import java.io.File
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
@@ -52,9 +52,8 @@ import me.bmax.apatch.ui.theme.tokens.FolkType
 import me.bmax.apatch.ui.ThemePreviewActivity
 import me.bmax.apatch.ui.viewmodel.ThemeStoreViewModel
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun MyThemesScreen(navigator: DestinationsNavigator) {
+fun MyThemesScreen(navigator: Navigator) {
     val context = LocalContext.current
     val viewModel = viewModel<ThemeStoreViewModel>(
         factory = ThemeStoreViewModel.Factory(context),
@@ -138,7 +137,7 @@ fun MyThemesScreen(navigator: DestinationsNavigator) {
                 ) {
                     MyThemeResults(
                         themes = viewModel.filteredLocalThemes,
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(FolkDimens.Size16),
                         modifier = Modifier
                             .fillMaxSize()
                             .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -169,13 +168,13 @@ fun MyThemesScreen(navigator: DestinationsNavigator) {
                         )
                     }
                     if (detail.description.isNotBlank()) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(FolkDimens.Size8))
                         Text(detail.description, style = FolkType.Summary)
                     }
                 }
             },
             confirmButton = {
-                Button(onClick = {
+                FolkButton(onClick = {
                     scope.launch {
                         requestImport(Uri.fromFile(File(detail.localPath)))
                     }
@@ -186,10 +185,10 @@ fun MyThemesScreen(navigator: DestinationsNavigator) {
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { selectedTheme = null }) {
+                    FolkTextButton(onClick = { selectedTheme = null }) {
                         Text(stringResource(R.string.theme_store_cancel))
                     }
-                    TextButton(onClick = {
+                    FolkTextButton(onClick = {
                         ThemePreviewActivity.start(context, Uri.fromFile(File(detail.localPath)))
                         selectedTheme = null
                     }) {
@@ -207,7 +206,7 @@ fun MyThemesScreen(navigator: DestinationsNavigator) {
             title = { Text(stringResource(R.string.my_themes_delete_title)) },
             text = { Text(stringResource(R.string.my_themes_delete_message, toDelete.name)) },
             confirmButton = {
-                Button(onClick = {
+                FolkButton(onClick = {
                     viewModel.deleteTheme(toDelete)
                     deleteTheme = null
                 }) {
@@ -215,7 +214,7 @@ fun MyThemesScreen(navigator: DestinationsNavigator) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTheme = null }) {
+                FolkTextButton(onClick = { deleteTheme = null }) {
                     Text(stringResource(R.string.theme_store_cancel))
                 }
             },
@@ -233,12 +232,12 @@ private fun MyThemeResults(
     onDelete: (LocalTheme) -> Unit,
 ) {
     LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(128.dp),
+        columns = StaggeredGridCells.Adaptive(FolkDimens.Size128),
         modifier = modifier.fillMaxSize(),
         state = gridState,
         contentPadding = contentPadding,
-        verticalItemSpacing = 12.dp,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalItemSpacing = FolkDimens.Size12,
+        horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size12),
     ) {
         items(themes, key = { it.id }) { theme ->
             ThemePreviewCard(

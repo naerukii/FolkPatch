@@ -42,7 +42,6 @@ internal fun isSearchableSetting(
     availability: SettingsAvailability,
     canAuthenticate: Boolean = false,
     biometricLogin: Boolean = false,
-    localBackup: Boolean = false,
     cloudBackup: Boolean = false,
     musicEnabled: Boolean = false,
     customTitle: Boolean = false,
@@ -65,9 +64,8 @@ internal fun isSearchableSetting(
     val gridCard = showsGridCardSettings(homeLayout, statsTopLayout)
     val listCard = homeLayout != "focus" && !gridCard
     return when (entry.key) {
-        "appearance_nav_layout", "module_kpm_status_badge", "security_clear_superkey",
-        "security_no_store_superkey" -> availability.kernelReady
-        "module_disable_update", "module_more_info", "module_fold_system", "module_batch_install",
+        "appearance_nav_layout", "module_kpm_status_badge" -> availability.kernelReady
+        "module_disable_update", "module_more_info", "module_fold_system",
         "module_simple_list", "module_spliced_card" -> availability.androidReady
         "appearance_floating_bar_style", "appearance_navbar_glass", "appearance_floating_auto_hide",
         "appearance_floating_swipe_hide" -> floatingNavigation
@@ -84,17 +82,15 @@ internal fun isSearchableSetting(
         "appearance_video_background" -> customBackground
         "appearance_multi_background" -> customBackground && !videoBackground
         "behavior_hide_apatch_card" -> homeLayout != "focus"
-        "security_biometric_login" -> canAuthenticate
-        "security_strong_biometric" -> canAuthenticate && biometricLogin
-        "backup_open_dir" -> localBackup
-        "backup_webdav" -> cloudBackup
+        "security_biometric" -> true
+        "backup_webdav_url" -> cloudBackup
         "multimedia_music_auto_play", "multimedia_music_looping", "multimedia_music_volume" -> musicEnabled
         "general_custom_app_title" -> customTitle
         "general_predictive_back" -> predictiveBackSupported
         "general_app_list_scheme", "behavior_hide_su_path", "behavior_hide_kpatch_version",
         "behavior_hide_fingerprint", "behavior_hide_zygisk", "behavior_hide_mount",
         "behavior_badge_count", "behavior_legacy_su_page" -> availability.kernelReady
-        "general_selinux_mode", "general_global_namespace", "general_magic_mount",
+        "general_selinux_mode", "general_global_namespace",
         "general_reset_su_path" -> availability.functionsReady
         "behavior_install_confirm", "behavior_module_shortcut", "behavior_stay_on_page" -> availability.androidReady
         else -> true

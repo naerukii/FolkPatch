@@ -66,6 +66,8 @@
     <string name="settings_block_kernelpatch_update">屏蔽内核补丁更新提示</string>
     <string name="settings_block_kernelpatch_update_summary">不显示内核补丁的更新通知</string>
     <string name="settings_block_androidpatch_update">屏蔽系统补丁更新提示</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">通过公共镜像下载 GitHub 文件。下载经常失败或特别慢时打开。</string>
     <string name="settings_block_androidpatch_update_summary">不显示系统补丁(APD)的更新通知</string>
 
     <string name="reboot">重启</string>
@@ -83,8 +85,6 @@
     <string name="settings_global_namespace_mode">全局命名空间模式</string>
     <string name="settings_global_namespace_mode_summary">所有 root 会话使用全局挂载命名空间</string>
     <string name="settings_clear_super_key_dialog">确定要继续吗？</string>
-    <string name="settings_sucompat">旧版 su 兼容</string>
-    <string name="settings_sucompat_summary">启用旧版su兼容(适用于su不生效)</string>
     <string name="settings_selinux_hide">隐藏Selinux修改(测试)</string>
     <string name="settings_selinux_hide_summary">隐藏selinux的修改防止被用户进程探测到(该功能可能不稳定)。安全模式可禁用生效。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -117,7 +117,6 @@
     <string name="support_or_donate">支持 / 捐赠</string>
 
     <string name="super_key">超级密钥</string>
-    <string name="clear_super_key">清除超级密钥</string>
     <string name="patch_set_superkey">设置超级密钥</string>
     <string name="home_patch_set_key_desc">KernelPatch 的唯一凭证</string>
     <string name="home_patch_next_step">下一步</string>
@@ -152,6 +151,7 @@
 
     <string name="home_ap_cando_uninstall">卸载</string>
     <string name="home_ap_cando_reboot">重启</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，是否立即重启以生效？</string>
 
     <string name="patch_title">修补</string>
 
@@ -202,7 +202,10 @@
     <string name="home_selinux_status_unknown">未知</string>
 
     <string name="settings_selinux_mode">SELinux 模式</string>
-    <string name="settings_selinux_mode_summary">选择 SELinux 强制执行模式</string>
+    <string name="settings_selinux_mode_summary">选择开机时 SELinux 规则的应用方式（重启后生效）。安全模式可禁用内核隐藏/绕过。</string>
+    <string name="settings_selinux_mode_magiskpolicy">关闭</string>
+    <string name="settings_selinux_mode_hide">SELinux 隐藏</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
     <string name="settings_selinux_mode_enforcing">强制执行 (严格)</string>
     <string name="settings_selinux_mode_permissive">宽容模式 (宽松)</string>
     <string name="settings_selinux_current_mode">当前: %s</string>
@@ -400,21 +403,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n本地: /sdcard/Pictures/Banners</string>
     <!-- API 接口市场 -->
     <string name="apm_api_marketplace_title">API 接口市场</string>
-    <string name="apm_api_preview">预览</string>
     <string name="apm_api_apply">应用</string>
-    <string name="apm_api_preview_title">API 预览</string>
     <string name="apm_api_preview_failed">预览加载失败</string>
     <string name="apm_api_url_label">API 地址：</string>
     <string name="apm_api_apply_success">API 源已成功应用</string>
     <string name="apm_api_verifying">验证中…</string>
     <string name="apm_api_retry">重试</string>
     <string name="apm_api_empty">暂无 API 源</string>
+    <string name="apm_api_load_failed">加载 API 源失败</string>
     <string name="settings_banner_custom_opacity">横幅透明度</string>
     <string name="settings_banner_custom_opacity_summary">自定义横幅透明度，不再跟随壁纸模式</string>
     <string name="settings_banner_opacity">横幅不透明度</string>
 
-    <string name="settings_donot_store_superkey">不在本地存储超级密钥</string>
-    <string name="settings_donot_store_superkey_summary">每次启动管理器时验证超级密钥</string>
 
     <string name="mode_select_page_title">安装</string>
     <string name="mode_select_page_patch_and_install">修补并安装</string>
@@ -731,21 +731,6 @@ KernelPatch 需要修补 boot 镜像。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">系统模块批量安装</string>
-    <string name="apm_bulk_install_list_title">模块列表</string>
-    <string name="apm_bulk_install_add">添加模块</string>
-    <string name="apm_bulk_install_empty">未添加模块</string>
-    <string name="apm_bulk_install_action">批量刷入</string>
-    <string name="apm_bulk_install_log_title">批量刷入日志</string>
-    <string name="apm_bulk_install_log_start">开始批量刷入...</string>
-    <string name="apm_bulk_install_log_installing">正在安装 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量安装流程</string>
-    <string name="apm_batch_install_full_process_summary">使用完整流程进行系统模块批量安装</string>
-    <string name="next_module">下一个模块</string>
-    <string name="apm_bulk_install_log_installed">模块 %s 安装完成。</string>
-    <string name="apm_bulk_install_log_done">所有操作已完成。</string>
-    <string name="apm_bulk_install_first_use_text">这个功能允许你一次性刷入多个模块,属于快速刷入,适合刷一些过程中没有涉及按键操作的模块,涉及点按音量键等操作的请去设置启用完整流程刷入模式</string>
-    <string name="apm_bulk_install_remove">移除</string>
     <string name="apm_first_use_title">欢迎使用系统模块</string>
     <string name="apm_first_use_text">欢迎使用系统模块，这里使用的是兼容Magisk生态的模块，点击右下角的按钮可以安装模块，你也可以使用顶部的安装器批量安装模块，还提供了一个功能一键备份全部模块，但是注意这种方案不一定适用全部模块，还是自己多加备份</string>
 
@@ -943,12 +928,11 @@ KernelPatch 需要修补 boot 镜像。
     <string name="profile_avatar_fetch_failed">获取头像失败</string>
     <string name="profile_crop_avatar">裁剪头像</string>
     <string name="profile_restore_default">恢复默认</string>
-    <string name="settings_section_general_interface">界面与动效</string>
     <string name="settings_section_general_root">Root 行为</string>
-    <string name="settings_section_general_mount">系统与挂载</string>
     <string name="settings_section_general_identity">应用标识</string>
     <string name="settings_section_general_maintenance">维护</string>
     <string name="settings_section_behavior_display">首页显示</string>
+    <string name="settings_section_behavior_navigation">导航</string>
     <string name="settings_section_behavior_actions">操作与安装</string>
     <string name="settings_section_function_hide">隐藏与隔离</string>
     <string name="settings_section_function_root">Root 功能</string>
@@ -1224,10 +1208,6 @@ KernelPatch 需要修补 boot 镜像。
     <string name="save">保存</string>
     <string name="test">测试</string>
     <string name="webdav_path_label">路径 (例如 /Backup)</string>
-    <string name="webdav_view_logs">查看日志</string>
-    <string name="webdav_backup_logs_title">备份日志</string>
-    <string name="webdav_no_logs">暂无日志</string>
-    <string name="webdav_clear_logs">清除</string>
     <string name="settings_enable_local_backup">启用本地备份</string>
     <string name="settings_enable_local_backup_summary">将模块备份到本地存储 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">关闭</string>
@@ -1248,7 +1228,7 @@ KernelPatch 需要修补 boot 镜像。
     <string name="script_library_path">路径：%s</string>
     <string name="script_library_confirm_delete">确认删除脚本？</string>
     <string name="script_library_delete_success">脚本删除成功</string>
-    <string name="script_library_delete_failed">删除脚本失败</string>
+    <string name="script_library_delete_failed">删除脚本失败：%1$s</string>
     <string name="script_library_add_success">脚本添加成功</string>
     <string name="script_library_add_failed">添加脚本失败：%s</string>
     <string name="script_library_load_failed">加载脚本库失败</string>
@@ -1282,8 +1262,6 @@ KernelPatch 需要修补 boot 镜像。
     <string name="umount_config_save_failed">配置保存失败</string>
     <string name="settings_predictive_back">预测性返回手势</string>
     <string name="settings_predictive_back_summary">启用 Android 14+ 的预测性返回手势动画</string>
-    <string name="settings_expressive_motion">实验性动效</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的运动曲线</string>
 
     <string name="home_device_status_battery_charging">充电中</string>
     <string name="home_device_status_cpu_temp">CPU 温度</string>
@@ -1348,9 +1326,6 @@ KernelPatch 需要修补 boot 镜像。
     <string name="settings_no_results">未找到结果</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典</string>
-    <string name="color_generation_custom">自定义</string>
-    <string name="color_generation_label">色彩模式</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1417,4 +1392,74 @@ KernelPatch 需要修补 boot 镜像。
     <string name="sort_desc">降序</string>
     <string name="guide_about_entry_title">重新查看新手引导</string>
     <string name="guide_about_entry_summary">重新播放首次启动介绍</string>
+
+    <string name="mode_select_page_ota_url">从 OTA 链接提取并修补</string>
+    <string name="mode_select_page_ota_url_summary">从 OTA 压缩包中下载 boot 镜像并直接修补</string>
+    <string name="patch_ota_dialog_title">从 OTA 链接提取并修补</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">请输入有效的 http:// 或 https:// 链接</string>
+    <string name="security_biometric_summary">使用此设备已录入的强生物识别进行验证。</string>
+    <string name="security_biometric_title">指纹验证</string>
+    <string name="security_biometric_unavailable">强生物识别暂不可用或已锁定，请稍后重试，或在设备设置中录入指纹。</string>
+    <string name="security_targets_section">验证的事项</string>
+    <string name="security_storage_error">验证数据读取或保存失败，暂不允许修改。</string>
+    <string name="security_target_module_disable">模块禁用</string>
+    <string name="security_target_module_flash">分区刷写</string>
+    <string name="security_target_module_install">模块安装</string>
+    <string name="security_target_module_uninstall">模块卸载</string>
+    <string name="security_target_protected_summary">执行前需要指纹验证。</string>
+    <string name="security_target_reboot">重启操作</string>
+    <string name="backup_section_targets">保存位置</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">备份内容</string>
+    <string name="backup_local_enabled">本地备份</string>
+    <string name="backup_local_summary">写入 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV 备份</string>
+    <string name="backup_open_folder">打开备份文件夹</string>
+    <string name="backup_before_flash">刷写前自动备份</string>
+    <string name="backup_before_flash_summary">刷写前快照将被替换的分区和模块</string>
+    <string name="backup_allowlist">允许清单</string>
+    <string name="backup_partitions">分区</string>
+    <string name="backup_no_partitions">此设备没有可备份的启动分区</string>
+    <string name="backup_partition_boot_summary">内核与 ramdisk；从启动循环中恢复所必需</string>
+    <string name="backup_partition_init_boot_summary">带有独立 init_boot 的设备上的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">厂商 ramdisk；部分设备会恢复它</string>
+    <string name="backup_now">立即备份</string>
+    <string name="backup_running">正在备份…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">用户名</string>
+    <string name="backup_webdav_password">密码</string>
+    <string name="backup_webdav_password_set">已保存密码</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">测试连接</string>
+    <string name="backup_webdav_testing">正在测试…</string>
+    <string name="backup_webdav_test_success">连接成功</string>
+    <string name="backup_webdav_test_failed">连接失败</string>
+    <string name="backup_open_list">备份列表</string>
+    <string name="backup_list_empty">还没有备份</string>
+    <string name="backup_list_loading">正在查找备份…</string>
+    <string name="backup_kind_module">模块</string>
+    <string name="backup_kind_allowlist">允许清单</string>
+    <string name="backup_kind_boot">启动镜像</string>
+    <string name="backup_target_local">本地</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未启用任何保存位置</string>
+    <string name="backup_restored">已恢复 %s</string>
+    <string name="backup_deleted">已删除 %s</string>
+    <string name="backup_delete_title">删除此备份？</string>
+    <string name="backup_result">已写入 %1$d，跳过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">备份失败: %s</string>
+    <string name="backup_modules">模块</string>
+    <string name="backup_modules_summary">刷写前归档所选安装包</string>
+    <string name="backup_webdav_browse">浏览服务器</string>
+    <string name="backup_partition_boot">启动镜像</string>
+    <string name="backup_partition_init_boot">init_boot 镜像</string>
+    <string name="backup_partition_vendor_boot">厂商启动镜像</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_restore_image_title">恢复启动镜像？</string>
+    <string name="backup_restore_image_message">恢复 %1$s 将覆盖其对应的启动分区。</string>
+    <string name="folk_banner_custom_info_update_failed">无法更新模块信息</string>
+    <string name="webui_download_complete">已下载 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>

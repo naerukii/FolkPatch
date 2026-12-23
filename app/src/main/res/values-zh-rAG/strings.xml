@@ -16,17 +16,8 @@
     <string name="app_name" translatable="false">FolkPatch</string>
     <string name="app_name_fpatch">FPatch</string>
     <string name="app_title_apatch">APatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_folkpatch">FolkPatch</string>
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_superroot">SuperRoot</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
 
     <string name="desktop_app_name">桌面上的名字喵</string>
 
@@ -77,6 +68,8 @@
     <string name="settings_block_kernelpatch_update">不要提示内核补丁更新啦喵</string>
     <string name="settings_block_kernelpatch_update_summary">烦死啦，人家才不要看更新提示呢喵！</string>
     <string name="settings_block_androidpatch_update">不要提示系统补丁更新啦喵</string>
+    <string name="settings_github_mirror">GitHub 下载加速喵</string>
+    <string name="settings_github_mirror_summary">用公共镜像下载 GitHub 文件喵，下载老失败或慢吞吞的时候就打开哒喵！</string>
     <string name="settings_block_androidpatch_update_summary">才不要看系统补丁的更新提示呢，烦死了喵！</string>
 
     <string name="reboot">要重启一下哦喵！</string>
@@ -94,8 +87,6 @@
     <string name="settings_global_namespace_mode">全局命名空间模式喵</string>
     <string name="settings_global_namespace_mode_summary">所有root会话都用全局挂载哒，不要乱改哦喵！</string>
     <string name="settings_clear_super_key_dialog">真的要继续嘛？不要后悔哦喵！</string>
-    <string name="settings_sucompat">旧版 su 兼容喵</string>
-    <string name="settings_sucompat_summary">开启 path_probe 钩子就能兼容旧版 su 啦喵！</string>
     <string name="settings_selinux_hide">隐藏SELinux修改喵（测试）</string>
     <string name="settings_selinux_hide_summary">把SELinux的改动藏起来，不让用户进程发现喵（这功能可能不太稳喵）。安全模式会关掉它喵。</string>
     <string name="settings_selinux_hide_warning_title">警告喵</string>
@@ -128,7 +119,6 @@
     <string name="support_or_donate">支持喵 / 捐赠喵</string>
 
     <string name="super_key">超级密钥喵</string>
-    <string name="clear_super_key">清掉这个密钥喵</string>
     <string name="patch_set_superkey">设置超级密钥喵</string>
     <string name="home_patch_set_key_desc">KernelPatch只认这个哒喵！</string>
     <string name="home_patch_next_step">下一步哒喵！不要磨蹭哦</string>
@@ -156,6 +146,7 @@
 
     <string name="home_ap_cando_uninstall">卸掉喵！</string>
     <string name="home_ap_cando_reboot">重启一下喵！</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 更新好啦，现在就重启让它生效喵？</string>
 
     <string name="patch_title">修补一下喵！</string>
 
@@ -206,7 +197,10 @@
     <string name="home_selinux_status_unknown">不知道喵...</string>
 
     <string name="settings_selinux_mode">SELinux模式喵</string>
-    <string name="settings_selinux_mode_summary">选一下SELinux怎么执行嘛，不要乱选哦喵！</string>
+    <string name="settings_selinux_mode_summary">选开机时咋用 SELinux 规则（要重启才生效哒）。安全模式会把内核隐藏/绕过关掉喵。</string>
+    <string name="settings_selinux_mode_magiskpolicy">关掉喵</string>
+    <string name="settings_selinux_mode_hide">SELinux 藏起来喵</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过喵</string>
     <string name="settings_selinux_mode_enforcing">强制（很严的）喵</string>
     <string name="settings_selinux_mode_permissive">宽松（睁只眼闭只眼）喵</string>
     <string name="settings_selinux_current_mode">现在是喵：%s</string>
@@ -428,21 +422,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n本地: /sdcard/Pictures/Banners</string>
     <!-- API 接口市场喵 -->
     <string name="apm_api_marketplace_title">API 接口市场喵</string>
-    <string name="apm_api_preview">预览喵</string>
     <string name="apm_api_apply">应用喵</string>
-    <string name="apm_api_preview_title">API 预览喵</string>
     <string name="apm_api_preview_failed">预览加载失败喵</string>
     <string name="apm_api_url_label">API 地址喵：</string>
     <string name="apm_api_apply_success">API 源应用成功了喵！</string>
     <string name="apm_api_verifying">验证中喵…</string>
     <string name="apm_api_retry">重试喵</string>
     <string name="apm_api_empty">暂无 API 源喵</string>
+    <string name="apm_api_load_failed">加载 API 源失败了喵...</string>
     <string name="settings_banner_custom_opacity">横幅透明度喵</string>
     <string name="settings_banner_custom_opacity_summary">自定横幅透明度，不再跟随机箱模式哒喵！</string>
     <string name="settings_banner_opacity">横幅不透明度喵</string>
 
-    <string name="settings_donot_store_superkey">本地不要存超级密钥喵</string>
-    <string name="settings_donot_store_superkey_summary">每次开管理器都要验证密钥哒喵！</string>
 
     <string name="mode_select_page_title">安装喵！</string>
     <string name="mode_select_page_patch_and_install">修补完马上就装喵！</string>
@@ -757,21 +748,6 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">系统模块批量装喵</string>
-    <string name="apm_bulk_install_list_title">模块列表喵</string>
-    <string name="apm_bulk_install_add">加模块喵！</string>
-    <string name="apm_bulk_install_empty">没加模块喵！</string>
-    <string name="apm_bulk_install_action">批量刷喵！</string>
-    <string name="apm_bulk_install_log_title">批量刷日志喵</string>
-    <string name="apm_bulk_install_log_start">开始批量刷喵...</string>
-    <string name="apm_bulk_install_log_installing">正在装 %s 喵！</string>
-    <string name="apm_batch_install_full_process">完整批量装流程喵</string>
-    <string name="apm_batch_install_full_process_summary">用完整流程装系统模块哒喵！</string>
-    <string name="next_module">下一个模块喵！</string>
-    <string name="apm_bulk_install_log_installed">%s 模块装完了喵！</string>
-    <string name="apm_bulk_install_log_done">所有操作都做完了喵！</string>
-    <string name="apm_bulk_install_first_use_text">这个功能可以一次刷多个模块哒喵，是快速刷哦！适合刷没按键操作的模块，要按音量键的去设置里开完整流程喵！</string>
-    <string name="apm_bulk_install_remove">删掉喵！</string>
     <string name="apm_first_use_title">欢迎用系统模块喵</string>
     <string name="apm_first_use_text">欢迎用系统模块喵！这里用的是兼容Magisk的模块，点右下角装模块，也可以用顶部安装器批量装，还能一键备份所有模块喵！但这方案不一定都能用，自己要多备份哦</string>
 
@@ -973,12 +949,11 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="profile_crop_avatar">裁剪头像喵</string>
     <string name="profile_restore_default">恢复默认喵</string>
     <string name="settings_section_general_basics">语言与更新喵</string>
-    <string name="settings_section_general_interface">界面与动效喵</string>
     <string name="settings_section_general_root">Root 行为喵</string>
-    <string name="settings_section_general_mount">系统与挂载喵</string>
     <string name="settings_section_general_identity">应用标识喵</string>
     <string name="settings_section_general_maintenance">维护喵</string>
     <string name="settings_section_behavior_display">首页显示喵</string>
+    <string name="settings_section_behavior_navigation">导航喵</string>
     <string name="settings_section_behavior_actions">操作与安装喵</string>
     <string name="settings_section_function_hide">隐藏与隔离喵</string>
     <string name="settings_section_function_root">Root 功能喵</string>
@@ -1146,10 +1121,6 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="save">保存喵</string>
     <string name="test">测试喵</string>
     <string name="webdav_path_label">路径 (比如 /Backup) 喵</string>
-    <string name="webdav_view_logs">查看日志喵</string>
-    <string name="webdav_backup_logs_title">备份日志喵</string>
-    <string name="webdav_no_logs">还没有日志喵</string>
-    <string name="webdav_clear_logs">清除喵</string>
     <string name="settings_enable_local_backup">开启本地备份喵</string>
     <string name="settings_enable_local_backup_summary">把模块备份到本地存储 (Downloads/FolkPatch/ModuleBackups) 喵</string>
     <string name="close">关闭喵</string>
@@ -1185,7 +1156,7 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="script_library_path">路径喵：%s</string>
     <string name="script_library_confirm_delete">真的要删这个脚本喵？</string>
     <string name="script_library_delete_success">脚本删掉了喵！</string>
-    <string name="script_library_delete_failed">删除脚本失败了喵...</string>
+    <string name="script_library_delete_failed">删除脚本失败了喵...：%1$s</string>
     <string name="script_library_add_success">脚本加好了喵！</string>
     <string name="script_library_add_failed">加脚本失败了喵：%s</string>
     <string name="script_library_load_failed">加载脚本库失败了喵...</string>
@@ -1258,8 +1229,6 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="theme_download_finalizing">正在完成喵...</string>
     <string name="settings_predictive_back">预测性返回手势喵</string>
     <string name="settings_predictive_back_summary">启用 Android 14+ 的预测性返回手势动画喵</string>
-    <string name="settings_expressive_motion">实验性动效喵</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的动效曲线喵</string>
     <string name="theme_download">下载喵</string>
     <string name="theme_install">安装喵</string>
     <string name="theme_install_failed">安装失败了喵</string>
@@ -1334,9 +1303,6 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="settings_no_results">未找到结果喵</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典喵</string>
-    <string name="color_generation_custom">自定义喵</string>
-    <string name="color_generation_label">色彩模式喵</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1452,4 +1418,72 @@ KernelPatch 需要修补 boot 镜像才能工作喵。
     <string name="sort_desc">降序喵</string>
     <string name="guide_about_entry_title">再看一次欢迎人家喵</string>
     <string name="guide_about_entry_summary">重播第一次开场的介绍喵</string>
+    <string name="mode_select_page_ota_url">从 OTA 链接提取修补喵！</string>
+    <string name="mode_select_page_ota_url_summary">从 OTA 压缩包下载镜像然后直接修补喵！</string>
+    <string name="patch_ota_dialog_title">从 OTA 链接提取修补喵！</string>
+    <string name="patch_ota_url_label">OTA 链接喵</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">要输入 http:// 或 https:// 开头的有效链接喵！</string>
+    <string name="security_biometric_summary">用这台设备上录好的强生物识别来验证喵</string>
+    <string name="security_biometric_title">指纹验证喵</string>
+    <string name="security_biometric_unavailable">强生物识别验证现在用不了，要么被锁住了喵。待会儿再试，或者去系统设置里录个指纹哦</string>
+    <string name="security_targets_section">要验的项喵</string>
+    <string name="security_storage_error">验证数据读不出来，也存不进去喵。什么改动都不许做哦</string>
+    <string name="security_target_module_disable">模块停用喵</string>
+    <string name="security_target_module_flash">刷写分区喵</string>
+    <string name="security_target_module_install">模块安装喵</string>
+    <string name="security_target_module_uninstall">模块卸载喵</string>
+    <string name="security_target_protected_summary">用默认方式验证喵</string>
+    <string name="security_target_reboot">重启喵</string>
+    <string name="backup_section_targets">保存位置喵</string>
+    <string name="backup_section_webdav">WebDAV 喵</string>
+    <string name="backup_section_content">备份内容喵</string>
+    <string name="backup_local_enabled">本地备份喵</string>
+    <string name="backup_local_summary">写到 Download/FolkPatch 喵</string>
+    <string name="backup_webdav_enabled">WebDAV 备份喵</string>
+    <string name="backup_open_folder">打开备份文件夹喵</string>
+    <string name="backup_before_flash">刷写前先备份喵</string>
+    <string name="backup_before_flash_summary">刷写前把要换掉的分区和模块存一份喵</string>
+    <string name="backup_allowlist">允许清单喵</string>
+    <string name="backup_partitions">分区喵</string>
+    <string name="backup_no_partitions">这台设备没有能备份的启动分区喵</string>
+    <string name="backup_partition_boot_summary">内核和 ramdisk；启动循环的时候靠它救喵</string>
+    <string name="backup_partition_init_boot_summary">有独立 init_boot 的设备的通用 ramdisk 喵</string>
+    <string name="backup_partition_vendor_boot_summary">厂商 ramdisk；有些设备会恢复它喵</string>
+    <string name="backup_now">现在就备份喵</string>
+    <string name="backup_running">正在备份喵…</string>
+    <string name="backup_webdav_url">URL 喵</string>
+    <string name="backup_webdav_username">用户名喵</string>
+    <string name="backup_webdav_password">密码喵</string>
+    <string name="backup_webdav_password_set">已经存好密码啦喵</string>
+    <string name="backup_webdav_path">路径喵</string>
+    <string name="backup_webdav_test">测试连接喵</string>
+    <string name="backup_webdav_testing">正在测试喵…</string>
+    <string name="backup_webdav_test_success">连接成功啦喵！</string>
+    <string name="backup_webdav_test_failed">连接失败了喵</string>
+    <string name="backup_open_list">备份列表喵</string>
+    <string name="backup_list_empty">还没有备份喵</string>
+    <string name="backup_list_loading">正在找备份喵…</string>
+    <string name="backup_kind_module">模块喵</string>
+    <string name="backup_kind_allowlist">允许清单喵</string>
+    <string name="backup_kind_boot">启动镜像喵</string>
+    <string name="backup_target_local">本地喵</string>
+    <string name="backup_target_webdav">WebDAV 喵</string>
+    <string name="backup_target_none">一个保存位置都没开喵</string>
+    <string name="backup_restored">恢复好啦喵：%s</string>
+    <string name="backup_deleted">删掉啦喵：%s</string>
+    <string name="backup_delete_title">要删掉这个备份吗喵？</string>
+    <string name="backup_result">写了 %1$d 个，跳过 %2$d 个，失败 %3$d 个喵</string>
+    <string name="backup_modules">模块喵</string>
+    <string name="backup_modules_summary">刷写前把选中的安装包存一份喵</string>
+    <string name="backup_webdav_browse">看看服务器喵</string>
+    <string name="backup_partition_boot">启动镜像喵</string>
+    <string name="backup_partition_init_boot">init_boot 镜像喵</string>
+    <string name="backup_partition_vendor_boot">厂商启动镜像喵</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_restore_image_title">要恢复启动镜像吗？</string>
+    <string name="backup_restore_image_message">恢复 %1$s 会覆盖对应的启动分区喵。</string>
+    <string name="folk_banner_custom_info_update_failed">模块信息更新失败了喵</string>
+    <string name="webui_download_complete">下载好了喵 %1$s</string>
+    <string name="webui_download_failed">下载失败了喵：%1$s</string>
 </resources>

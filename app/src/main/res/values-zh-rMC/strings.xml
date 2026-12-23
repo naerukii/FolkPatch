@@ -66,6 +66,8 @@
     <string name="settings_block_kernelpatch_update">屏蔽基岩补丁更新</string>
     <string name="settings_block_kernelpatch_update_summary">别再弹基岩补丁的更新提示了，烦得像苦力怕一样</string>
     <string name="settings_block_androidpatch_update">屏蔽红石系统更新</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">走公共中转服拉取 GitHub 文件。下载老失败或慢到离谱时就打开。</string>
     <string name="settings_block_androidpatch_update_summary">别再弹红石系统的更新提示了，关掉它</string>
     <string name="settings_disable_module_update_check">关闭模组自动更新检查</string>
     <string name="settings_disable_module_update_check_summary">别自动检查模组更新了，刷存在感没意思</string>
@@ -84,8 +86,6 @@
     <string name="settings_global_namespace_mode">全局区块加载</string>
     <string name="settings_global_namespace_mode_summary">所有OP会话共享全局区块挂载空间</string>
     <string name="settings_clear_super_key_dialog">你确定吗？这操作比扔末影珍珠还刺激，不可逆的！</string>
-    <string name="settings_sucompat">旧版 OP 兼容</string>
-    <string name="settings_sucompat_summary">启用 path_probe 探路钩，兼容旧版 OP 指令</string>
     <string name="settings_selinux_hide">隐藏游戏规则修改（测试）</string>
     <string name="settings_selinux_hide_summary">把规则改动藏起来，不让玩家进程发现（这功能可能不稳）。安全模式会关掉它。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -117,7 +117,6 @@
     <string name="support_or_donate">投喂绿宝石 / 赞助</string>
 
     <string name="super_key">OP密钥</string>
-    <string name="clear_super_key">注销OP密钥</string>
     <string name="patch_set_superkey">绑定OP密钥</string>
     <string name="home_patch_set_key_desc">KernelPatch 的唯一身份凭证</string>
     <string name="home_patch_next_step">下一步</string>
@@ -146,6 +145,7 @@
 
     <string name="home_ap_cando_uninstall">卸掉模组</string>
     <string name="home_ap_cando_reboot">重生一下</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，现在重生一下让它生效？</string>
 
     <string name="patch_title">锻造</string>
 
@@ -196,7 +196,10 @@
     <string name="home_selinux_status_unknown">搞不清</string>
 
     <string name="settings_selinux_mode">游戏规则</string>
-    <string name="settings_selinux_mode_summary">选一个游戏规则的执行模式</string>
+    <string name="settings_selinux_mode_summary">选择开局时 SELinux 规则的应用方式（重启后生效）。和平难度会关闭内核隐藏/绕过。</string>
+    <string name="settings_selinux_mode_magiskpolicy">关闭</string>
+    <string name="settings_selinux_mode_hide">隐藏游戏规则</string>
+    <string name="settings_selinux_mode_avc">绕过 AVC</string>
     <string name="settings_selinux_mode_enforcing">允许作弊：关</string>
     <string name="settings_selinux_mode_permissive">允许作弊：开</string>
     <string name="settings_selinux_current_mode">当前: %s</string>
@@ -390,21 +393,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n本地: /sdcard/Pictures/Banners</string>
     <!-- API 接口市场 -->
     <string name="apm_api_marketplace_title">API 接口市场</string>
-    <string name="apm_api_preview">预览</string>
     <string name="apm_api_apply">应用</string>
-    <string name="apm_api_preview_title">API 预览</string>
     <string name="apm_api_preview_failed">预览加载失败</string>
     <string name="apm_api_url_label">API 地址：</string>
     <string name="apm_api_apply_success">API 源已成功应用</string>
     <string name="apm_api_verifying">验证中…</string>
     <string name="apm_api_retry">重试</string>
     <string name="apm_api_empty">暂无 API 源</string>
+    <string name="apm_api_load_failed">傳 API 不得</string>
     <string name="settings_banner_custom_opacity">横幅透明度</string>
     <string name="settings_banner_custom_opacity_summary">自定义横幅透明度，不再跟随壁纸模式</string>
     <string name="settings_banner_opacity">横幅不透明度</string>
 
-    <string name="settings_donot_store_superkey">不把OP密钥存本地箱子</string>
-    <string name="settings_donot_store_superkey_summary">每次打开管理器都得重新验证OP密钥，安全第一</string>
 
     <string name="mode_select_page_title">合成安装</string>
     <string name="mode_select_page_patch_and_install">锻造并安装到设备</string>
@@ -712,21 +712,6 @@ KernelPatch 附魔需要 boot 方块作为材料。
     
 
     <!-- 模组批量安装 -->
-    <string name="apm_bulk_install_title">模组批量合成</string>
-    <string name="apm_bulk_install_list_title">模组背包</string>
-    <string name="apm_bulk_install_add">往背包里加模组</string>
-    <string name="apm_bulk_install_empty">背包是空的</string>
-    <string name="apm_bulk_install_action">全部合成！</string>
-    <string name="apm_bulk_install_log_title">批量合成日志</string>
-    <string name="apm_bulk_install_log_start">合成台上叮叮当当…</string>
-    <string name="apm_bulk_install_log_installing">正在合成 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量合成流程</string>
-    <string name="apm_batch_install_full_process_summary">用完整流程来批量合成安装模组</string>
-    <string name="next_module">下一个模组</string>
-    <string name="apm_bulk_install_log_installed">%s 合成完毕！</string>
-    <string name="apm_bulk_install_log_done">全部合成完毕！大功告成！</string>
-    <string name="apm_bulk_install_first_use_text">这个功能让你一次性把多个模组全部合成安装，适合不需要按键操作的模组。如果有需要按音量键之类的模组，去设置里开启完整流程模式</string>
-    <string name="apm_bulk_install_remove">从背包扔掉</string>
     <string name="apm_first_use_title">欢迎来到模组世界</string>
     <string name="apm_first_use_text">欢迎来到模组世界！这里用的是兼容Magisk生态的模组，右下角按钮可以安装单个模组，顶部有批量安装器。还有一键备份全部模组到末影箱的功能，不过不是所有模组都能用这个方式备份，建议自己多留几份</string>
 
@@ -919,12 +904,11 @@ KernelPatch 附魔需要 boot 方块作为材料。
     <string name="profile_crop_avatar">裁剪头像</string>
     <string name="profile_restore_default">恢复默认</string>
     <string name="settings_section_general_basics">语言与更新</string>
-    <string name="settings_section_general_interface">界面与动效</string>
     <string name="settings_section_general_root">底层行为</string>
-    <string name="settings_section_general_mount">系统与挂载</string>
     <string name="settings_section_general_identity">应用标识</string>
     <string name="settings_section_general_maintenance">维护</string>
     <string name="settings_section_behavior_display">主界面显示</string>
+    <string name="settings_section_behavior_navigation">導航</string>
     <string name="settings_section_behavior_actions">操作与安装</string>
     <string name="settings_section_function_hide">隐藏与隔离</string>
     <string name="settings_section_function_root">底层功能</string>
@@ -1192,10 +1176,6 @@ KernelPatch 附魔需要 boot 方块作为材料。
     <string name="save">保存</string>
     <string name="test">测试</string>
     <string name="webdav_path_label">路径 (例如 /Backup)</string>
-    <string name="webdav_view_logs">查看日志</string>
-    <string name="webdav_backup_logs_title">备份日志</string>
-    <string name="webdav_no_logs">暂无日志</string>
-    <string name="webdav_clear_logs">清除</string>
     <string name="settings_enable_local_backup">开启本地备份</string>
     <string name="settings_enable_local_backup_summary">把模组备份到本地 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">关了</string>
@@ -1234,8 +1214,6 @@ KernelPatch 附魔需要 boot 方块作为材料。
     <string name="umount_config_save_failed">配置保存失败</string>
     <string name="settings_predictive_back">预测性返回手势</string>
     <string name="settings_predictive_back_summary">启用 Android 14+ 的预测性返回手势动画</string>
-    <string name="settings_expressive_motion">冒險動勢</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的動勢曲線</string>
 
     <string name="home_device_status_battery_charging">充电中（附魔中）</string>
     <string name="home_device_status_cpu_temp">CPU温度（熔炉温度）</string>
@@ -1305,9 +1283,6 @@ KernelPatch 附魔需要 boot 方块作为材料。
     <string name="settings_no_results">未找到匹配项</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典（原版风格）</string>
-    <string name="color_generation_custom">自定义（自选组合）</string>
-    <string name="color_generation_label">色彩模式</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1380,4 +1355,73 @@ KernelPatch 附魔需要 boot 方块作为材料。
     <string name="sort_desc">降序</string>
     <string name="guide_about_entry_title">再看一次新手指引</string>
     <string name="guide_about_entry_summary">重放首次进入服务器的介绍</string>
+    <string name="mode_select_page_ota_url">从 OTA 链接搬运并锻造</string>
+    <string name="mode_select_page_ota_url_summary">从 OTA 压缩包里搬运基岩镜像并直接锻造</string>
+    <string name="patch_ota_dialog_title">从 OTA 链接搬运并锻造</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">请输入有效地址（http:// 或 https://）</string>
+    <string name="security_biometric_summary">使用本机已录入的强生物识别进行验证。</string>
+    <string name="security_biometric_title">指纹验证</string>
+    <string name="security_biometric_unavailable">强生物识别验证不可用或已锁定。请稍后重试，或在设备设置中录入指纹。</string>
+    <string name="security_targets_section">验证的事项</string>
+    <string name="security_storage_error">无法读取或保存验证数据。不允许任何更改。</string>
+    <string name="security_target_module_disable">禁用模组</string>
+    <string name="security_target_module_flash">锻造分区</string>
+    <string name="security_target_module_install">合成模组</string>
+    <string name="security_target_module_uninstall">卸载模组</string>
+    <string name="security_target_protected_summary">使用默认验证方式验证。</string>
+    <string name="security_target_reboot">重生</string>
+    <string name="backup_section_targets">存放位置</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">备份内容</string>
+    <string name="backup_local_enabled">本地存档备份</string>
+    <string name="backup_local_summary">写入 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV 备份</string>
+    <string name="backup_open_folder">打开备份箱子</string>
+    <string name="backup_before_flash">附魔前先备份</string>
+    <string name="backup_before_flash_summary">附魔前把要被替换的区块和模组复制一份</string>
+    <string name="backup_allowlist">允许清单</string>
+    <string name="backup_partitions">区块</string>
+    <string name="backup_no_partitions">这台设备没有可备份的启动区块</string>
+    <string name="backup_partition_boot_summary">内核和 ramdisk；卡在启动界面时靠它回档</string>
+    <string name="backup_partition_init_boot_summary">有独立 init_boot 的设备上的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">厂商 ramdisk；部分设备可以还原</string>
+    <string name="backup_now">立即备份</string>
+    <string name="backup_running">正在备份…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">玩家名</string>
+    <string name="backup_webdav_password">密码</string>
+    <string name="backup_webdav_password_set">已存好密码</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">测试连接</string>
+    <string name="backup_webdav_testing">正在测试…</string>
+    <string name="backup_webdav_test_success">连接成功</string>
+    <string name="backup_webdav_test_failed">连接失败</string>
+    <string name="backup_open_list">备份列表</string>
+    <string name="backup_list_empty">还没有存档</string>
+    <string name="backup_list_loading">正在寻找存档…</string>
+    <string name="backup_kind_module">模组</string>
+    <string name="backup_kind_allowlist">允许清单</string>
+    <string name="backup_kind_boot">启动镜像</string>
+    <string name="backup_target_local">本地</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">没有启用任何存放位置</string>
+    <string name="backup_restored">已回档 %s</string>
+    <string name="backup_deleted">已销毁 %s</string>
+    <string name="backup_delete_title">要销毁这个存档吗？</string>
+    <string name="backup_result">已写入 %1$d，跳过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">存档备份失败: %s</string>
+    <string name="backup_modules">模组</string>
+    <string name="backup_modules_summary">附魔前把选中的安装包存档</string>
+    <string name="backup_webdav_browse">看看服务器箱子</string>
+    <string name="backup_partition_boot">启动镜像</string>
+    <string name="backup_partition_init_boot">init_boot 镜像</string>
+    <string name="backup_partition_vendor_boot">厂商启动镜像</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_restore_image_title">恢复启动镜像？</string>
+    <string name="backup_restore_image_message">恢复 %1$s 会覆盖对应的启动分区。</string>
+    <string name="folk_banner_custom_info_update_failed">模块信息没能更新</string>
+    <string name="webui_download_complete">已下载 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>

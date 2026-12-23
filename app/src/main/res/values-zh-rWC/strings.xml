@@ -64,6 +64,8 @@
     <string name="settings_block_kernelpatch_update">屏蔽道核符箓更新神识</string>
     <string name="settings_block_kernelpatch_update_summary">不再以此俗事扰乱道心</string>
     <string name="settings_block_androidpatch_update">屏蔽护法灵符更新神识</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">借公共镜像之阵取 GitHub 文件。下载屡屡受阻滞涩时开启。</string>
     <string name="settings_block_androidpatch_update_summary">不再以此等杂务扰乱道心</string>
     <string name="settings_disable_module_update_check">禁诸仙符更新之查</string>
     <string name="settings_disable_module_update_check_summary">禁诸天道仙符自动更新之查</string>
@@ -83,8 +85,6 @@
     <string name="settings_global_namespace_mode">全域仙域结界</string>
     <string name="settings_global_namespace_mode_summary">凡登仙法会，皆启全域洞天挂载结界</string>
     <string name="settings_clear_super_key_dialog">道友确欲破除此秘钥乎？</string>
-    <string name="settings_sucompat">旧版登仙令符兼容</string>
-    <string name="settings_sucompat_summary">启用 path_probe 探路仙钩，以承旧版登仙之便</string>
     <string name="settings_selinux_hide">隐藏禁守令修改（测试）</string>
     <string name="settings_selinux_hide_summary">隐藏天道禁守令的变更，防被凡尘进程窥破（此法或有不稳）。安全模式可封印此法。</string>
     <string name="settings_selinux_hide_warning_title">天机示警</string>
@@ -110,7 +110,6 @@
     <string name="support_or_donate">道力支持 / 仙石捐赠</string>
 
     <string name="super_key">登仙秘钥</string>
-    <string name="clear_super_key">碎毁登仙秘钥</string>
     <string name="patch_set_superkey">凝炼登仙秘钥</string>
     <string name="home_patch_set_key_desc">KernelPatch仙法之唯一登仙凭证</string>
     <string name="home_patch_next_step">下一道劫</string>
@@ -137,6 +136,7 @@
     <string name="home_ap_cando_install">引仙入道</string>
     <string name="home_ap_cando_uninstall">归为凡常</string>
     <string name="home_ap_cando_reboot">重铸仙躯</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，可即刻重铸仙躯以行之？</string>
 
     <string name="patch_title">炼符补道</string>
 
@@ -186,7 +186,10 @@
     <string name="home_selinux_status_unknown">仙禁未辨</string>
 
     <string name="settings_selinux_mode">禁守令式</string>
-    <string name="settings_selinux_mode_summary">择选禁守令之模式</string>
+    <string name="settings_selinux_mode_summary">择开机时施行 SELinux 法则之法（重启后生效）。避劫之境可封内核隐匿与绕过。</string>
+    <string name="settings_selinux_mode_magiskpolicy">解禁</string>
+    <string name="settings_selinux_mode_hide">隐匿禁守令</string>
+    <string name="settings_selinux_mode_avc">绕过 AVC</string>
     <string name="settings_selinux_mode_enforcing">闭关 (森严)</string>
     <string name="settings_selinux_mode_permissive">宽宥 (宽松)</string>
     <string name="settings_selinux_current_mode">当下: %s</string>
@@ -403,21 +406,18 @@
     <string name="apm_banner_api_examples">天界仙图: https://picsum.photos/800/400\n凡间图库: /sdcard/Pictures/Banners</string>
     <!-- API 仙界集市 -->
     <string name="apm_api_marketplace_title">API 仙界集市</string>
-    <string name="apm_api_preview">仙法预览</string>
     <string name="apm_api_apply">施展仙法</string>
-    <string name="apm_api_preview_title">API 仙法预览</string>
     <string name="apm_api_preview_failed">仙法预览加载失败</string>
     <string name="apm_api_url_label">API 仙法门路：</string>
     <string name="apm_api_apply_success">API 仙法施展成功</string>
     <string name="apm_api_verifying">仙法验证中…</string>
     <string name="apm_api_retry">重新施展</string>
     <string name="apm_api_empty">暂无 API 仙法门</string>
+    <string name="apm_api_load_failed">纳 API 符不得</string>
     <string name="settings_banner_custom_opacity">仙阵横幅透度</string>
     <string name="settings_banner_custom_opacity_summary">自定仙阵横幅透度，不随凡界背景而变</string>
     <string name="settings_banner_opacity">仙阵横幅不透法</string>
 
-    <string name="settings_donot_store_superkey">不藏登仙秘钥于凡界</string>
-    <string name="settings_donot_store_superkey_summary">每启仙府辖器，皆验登仙秘钥</string>
 
     <string name="mode_select_page_title">引仙入道</string>
     <string name="mode_select_page_patch_and_install">炼符且引仙入道</string>
@@ -616,7 +616,6 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="about_docs">典籍</string>
     <string name="about_telegram_channel">Telegram仙音频道</string>
 
-    <string name="app_title_superroot">SuperRoot</string>
 
     <string name="settings_app_dpi">仙器DPI</string>
     <string name="dpi_apply_settings">确认</string>
@@ -717,21 +716,6 @@ KernelPatch 大法需要以 boot 灵胎为引。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">天道仙符批量引符</string>
-    <string name="apm_bulk_install_list_title">仙符列</string>
-    <string name="apm_bulk_install_add">纳仙符</string>
-    <string name="apm_bulk_install_empty">未纳仙符</string>
-    <string name="apm_bulk_install_action">批量引符</string>
-    <string name="apm_bulk_install_log_title">批量引符录</string>
-    <string name="apm_bulk_install_log_start">始批量引符渡劫...</string>
-    <string name="apm_bulk_install_log_installing">正在引符 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量引符渡劫</string>
-    <string name="apm_batch_install_full_process_summary">使用完整渡劫流程进行天道仙符批量引符</string>
-    <string name="next_module">下一道仙符</string>
-    <string name="apm_bulk_install_log_installed">仙符 %s 引符毕。</string>
-    <string name="apm_bulk_install_log_done">诸渡劫事了。</string>
-    <string name="apm_bulk_install_first_use_text">此仙能可令汝一次性引多枚仙符，此乃速引之法，宜用引符时不涉音量仙键之仙符。若涉音量仙键之操作，请去设置启用完整流程引符之法。</string>
-    <string name="apm_bulk_install_remove">除</string>
     <string name="apm_first_use_title">欢迎使用天道仙符</string>
     <string name="apm_first_use_text">欢迎使用天道仙符，此地所用乃Magisk仙阵兼容之仙符，右下之钮可引仙符，亦可引顶部之仙器批量引符，又有一键备份所有仙符之能，然此法未必适所有仙符，汝当多加备份</string>
 
@@ -935,12 +919,11 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="profile_crop_avatar">裁切仙容</string>
     <string name="profile_restore_default">归于初始</string>
     <string name="settings_section_general_basics">道文与更新</string>
-    <string name="settings_section_general_interface">仙容与道韵</string>
     <string name="settings_section_general_root">根基道行</string>
-    <string name="settings_section_general_mount">灵阵与挂载</string>
     <string name="settings_section_general_identity">仙号标识</string>
     <string name="settings_section_general_maintenance">洞府打理</string>
     <string name="settings_section_behavior_display">山门首页</string>
+    <string name="settings_section_behavior_navigation">导航</string>
     <string name="settings_section_behavior_actions">法术与安装</string>
     <string name="settings_section_function_hide">隐匿与隔绝</string>
     <string name="settings_section_function_root">根基功法</string>
@@ -1099,10 +1082,6 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="save">封印</string>
     <string name="test">试阵</string>
     <string name="webdav_path_label">仙途路径 (如 /Backup)</string>
-    <string name="webdav_view_logs">观天道录</string>
-    <string name="webdav_backup_logs_title">乾坤录</string>
-    <string name="webdav_no_logs">暂无天道录</string>
-    <string name="webdav_clear_logs">抹除</string>
     <string name="settings_enable_local_backup">开启洞天备份</string>
     <string name="settings_enable_local_backup_summary">将符箓备份至本地洞天 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">闭关</string>
@@ -1126,7 +1105,7 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="script_library_path">仙途：%s</string>
     <string name="script_library_confirm_delete">确欲废去此仙符乎？</string>
     <string name="script_library_delete_success">仙符已废</string>
-    <string name="script_library_delete_failed">废符败陨</string>
+    <string name="script_library_delete_failed">废符败陨：%1$s</string>
     <string name="script_library_add_success">仙符已入卷</string>
     <string name="script_library_add_failed">纳符败陨：%s</string>
     <string name="script_library_load_failed">开卷失敗</string>
@@ -1198,8 +1177,6 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="theme_download_finalizing">凝丹中...</string>
     <string name="settings_predictive_back">仙预返回手势</string>
     <string name="settings_predictive_back_summary">启用仙界 Android 14+ 的预知返回仙法动画</string>
-    <string name="settings_expressive_motion">仙法動勢</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 之動勢法門</string>
 
     <string name="home_device_status_battery_charging">灵力充盈中</string>
     <string name="home_device_status_cpu_temp">道力温度</string>
@@ -1268,9 +1245,6 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="settings_no_results">天机未显</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典</string>
-    <string name="color_generation_custom">自创</string>
-    <string name="color_generation_label">色彩道法</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1379,4 +1353,73 @@ KernelPatch 大法需要以 boot 灵胎为引。
     <string name="sort_desc">递降</string>
     <string name="guide_about_entry_title">重观入门引导</string>
     <string name="guide_about_entry_summary">重温初入仙府之引</string>
+    <string name="mode_select_page_ota_url">自 OTA 玉简纳取并炼符</string>
+    <string name="mode_select_page_ota_url_summary">自 OTA 仙卷纳取仙躯镜像，当场炼符</string>
+    <string name="patch_ota_dialog_title">自 OTA 玉简纳取并炼符</string>
+    <string name="patch_ota_url_label">OTA 玉简</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">玉简有误，须以 http:// 或 https:// 起首</string>
+    <string name="security_biometric_summary">以本器所录之强仙纹验明。</string>
+    <string name="security_biometric_title">仙纹验明</string>
+    <string name="security_biometric_unavailable">强仙纹验明不可用或已封。请稍后再试，或于天道事宜之台录入仙纹。</string>
+    <string name="security_targets_section">勘验之事</string>
+    <string name="security_storage_error">验明之卷宗无法读取或封存。不容任何更易。</string>
+    <string name="security_target_module_disable">禁断仙符</string>
+    <string name="security_target_module_flash">炼化分区</string>
+    <string name="security_target_module_install">炼化仙符</string>
+    <string name="security_target_module_uninstall">废去仙符</string>
+    <string name="security_target_protected_summary">以默认之法验明。</string>
+    <string name="security_target_reboot">重铸仙躯</string>
+    <string name="backup_section_targets">藏经之地</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">拓印之物</string>
+    <string name="backup_local_enabled">洞天拓印</string>
+    <string name="backup_local_summary">录入 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">云端拓印</string>
+    <string name="backup_open_folder">开启藏经阁</string>
+    <string name="backup_before_flash">换骨前先拓印</string>
+    <string name="backup_before_flash_summary">换骨前将待替之窍穴与法器尽数拓印</string>
+    <string name="backup_allowlist">许可名册</string>
+    <string name="backup_partitions">窍穴</string>
+    <string name="backup_no_partitions">此器并无可拓之启灵窍穴</string>
+    <string name="backup_partition_boot_summary">道核与 ramdisk；走火入魔时赖以归元</string>
+    <string name="backup_partition_init_boot_summary">独辟 init_boot 之器所用的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">宗门 ramdisk；部分法器可复其原貌</string>
+    <string name="backup_now">即刻拓印</string>
+    <string name="backup_running">正在拓印…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">道号</string>
+    <string name="backup_webdav_password">灵识印记</string>
+    <string name="backup_webdav_password_set">灵识已封存</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">试其阵法</string>
+    <string name="backup_webdav_testing">正在试阵…</string>
+    <string name="backup_webdav_test_success">阵法连通成功</string>
+    <string name="backup_webdav_test_failed">阵法连通失败</string>
+    <string name="backup_open_list">拓印名录</string>
+    <string name="backup_list_empty">尚无拓印</string>
+    <string name="backup_list_loading">正在寻访拓印…</string>
+    <string name="backup_kind_module">法器</string>
+    <string name="backup_kind_allowlist">许可名册</string>
+    <string name="backup_kind_boot">启灵镜像</string>
+    <string name="backup_target_local">本地</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未开任何藏经之地</string>
+    <string name="backup_restored">已归元 %s</string>
+    <string name="backup_deleted">已焚毁 %s</string>
+    <string name="backup_delete_title">当真焚毁此拓印？</string>
+    <string name="backup_result">已拓 %1$d，略过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">拓印失败: %s</string>
+    <string name="backup_modules">法器</string>
+    <string name="backup_modules_summary">易骨前将所选法契尽数拓印</string>
+    <string name="backup_webdav_browse">探访仙界</string>
+    <string name="backup_partition_boot">启灵镜像</string>
+    <string name="backup_partition_init_boot">init_boot 镜像</string>
+    <string name="backup_partition_vendor_boot">宗门启灵镜像</string>
+    <string name="backup_action_restore">復原</string>
+    <string name="backup_restore_image_title">復原啟動映像乎？</string>
+    <string name="backup_restore_image_message">復 %1$s 則覆其啟動分區。</string>
+    <string name="folk_banner_custom_info_update_failed">未能更易模組資訊</string>
+    <string name="webui_download_complete">已纳 %1$s</string>
+    <string name="webui_download_failed">纳取未成：%1$s</string>
 </resources>

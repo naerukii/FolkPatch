@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,7 +60,6 @@ import me.bmax.apatch.util.reboot
 
 private const val TAG = "Patches"
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
 fun Patches(mode: PatchesViewModel.PatchMode) {
     var jailbreakBlocked by remember { mutableStateOf(false) }
@@ -92,6 +89,7 @@ fun Patches(mode: PatchesViewModel.PatchMode) {
     val scrollState = rememberScrollState()
     val logScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
+    val authenticator = me.bmax.apatch.ui.component.security.LocalAppAuthenticator.current
     val viewModel = viewModel<PatchesViewModel>()
     var needKey by remember {
         mutableStateOf(
@@ -310,7 +308,18 @@ fun Patches(mode: PatchesViewModel.PatchMode) {
                     if (mode == PatchesViewModel.PatchMode.UNPATCH) {
                         viewModel.doUnpatch()
                     } else {
-                        viewModel.doPatch(mode, needKey)
+                        scope.launch {
+                            val flashes = mode == PatchesViewModel.PatchMode.PATCH_AND_INSTALL ||
+                                mode == PatchesViewModel.PatchMode.INSTALL_TO_NEXT_SLOT
+                            val allowed = if (flashes) {
+                                authenticator.require(
+                                    me.bmax.apatch.data.security.SecurityTarget.MODULE_FLASH
+                                )
+                            } else {
+                                true
+                            }
+                            if (allowed) viewModel.doPatch(mode, needKey)
+                        }
                     }
                 }
             }

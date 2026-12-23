@@ -1,8 +1,18 @@
 package me.bmax.apatch.ui.screen.theme
 
+import me.bmax.apatch.ui.theme.tokens.FolkDimens
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import me.bmax.apatch.ui.component.folk.FolkLoadingIndicator
+import me.bmax.apatch.ui.component.folk.FolkStateView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,12 +36,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -47,17 +55,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import me.bmax.apatch.ui.component.folk.rememberNavOriginClick
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.MyThemesScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import java.io.File
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
@@ -74,9 +79,8 @@ import me.bmax.apatch.ui.theme.tokens.FolkType
 import me.bmax.apatch.ui.ThemePreviewActivity
 import me.bmax.apatch.ui.viewmodel.ThemeStoreViewModel
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun ThemeStoreScreen(navigator: DestinationsNavigator) {
+fun ThemeStoreScreen(navigator: Navigator) {
     val context = LocalContext.current
     val viewModel = viewModel<ThemeStoreViewModel>(
         factory = ThemeStoreViewModel.Factory(androidx.compose.ui.platform.LocalContext.current),
@@ -145,14 +149,17 @@ fun ThemeStoreScreen(navigator: DestinationsNavigator) {
                 },
                 actions = {
                     if (!viewModel.isCompatMode) {
-                        IconButton(onClick = { navigator.navigate(MyThemesScreenDestination) }) {
+                        val (anchor, open) = rememberNavOriginClick {
+                            navigator.navigate(Route.MyThemes)
+                        }
+                        FolkIconButton(onClick = open, modifier = anchor) {
                             Icon(
                                 Icons.Filled.ColorLens,
                                 contentDescription = stringResource(R.string.my_themes_title),
                             )
                         }
                     }
-                    IconButton(onClick = { showFilter = true }) {
+                    FolkIconButton(onClick = { showFilter = true }) {
                         Icon(
                             Icons.Filled.FilterList,
                             contentDescription = stringResource(R.string.theme_store_filter_title),
@@ -180,22 +187,16 @@ fun ThemeStoreScreen(navigator: DestinationsNavigator) {
     ) { paddingValues ->
         Box(Modifier.fillMaxSize().padding(paddingValues)) {
             when {
-                viewModel.isRefreshing && viewModel.themes.isEmpty() -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LoadingIndicator()
-                }
-                viewModel.errorMessage != null && viewModel.themes.isEmpty() -> Column(
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(viewModel.errorMessage.orEmpty(), style = FolkType.Summary)
-                    Spacer(Modifier.height(12.dp))
-                    Button(onClick = viewModel::refresh) {
-                        Text(stringResource(R.string.theme_store_retry))
-                    }
-                }
+                viewModel.isRefreshing && viewModel.themes.isEmpty() ->
+                    FolkLoadingIndicator(modifier = Modifier.align(Alignment.Center))
+                viewModel.errorMessage != null && viewModel.themes.isEmpty() -> FolkStateView(
+                    title = viewModel.errorMessage.orEmpty(),
+                    action = {
+                        FolkButton(onClick = viewModel::refresh) {
+                            Text(stringResource(R.string.theme_store_retry))
+                        }
+                    },
+                )
                 viewModel.themes.isEmpty() -> EmptyThemes(
                     stringResource(R.string.theme_store_empty),
                     Modifier.fillMaxSize(),
@@ -216,7 +217,7 @@ fun ThemeStoreScreen(navigator: DestinationsNavigator) {
                     ThemeResults(
                         themes = viewModel.themes,
                         localThemes = viewModel.localThemes,
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(FolkDimens.Size16),
                         modifier = Modifier
                             .fillMaxSize()
                             .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -289,7 +290,7 @@ fun ThemeStoreScreen(navigator: DestinationsNavigator) {
                 Text(stringResource(R.string.theme_store_download_complete_message, theme.name))
             },
             confirmButton = {
-                Button(onClick = {
+                FolkButton(onClick = {
                     scope.launch {
                         val local = viewModel.localThemes.firstOrNull { it.id == theme.id }
                         if (local != null) requestImport(Uri.fromFile(File(local.localPath)))
@@ -301,9 +302,9 @@ fun ThemeStoreScreen(navigator: DestinationsNavigator) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     completedTheme = null
-                    navigator.navigate(MyThemesScreenDestination)
+                    navigator.navigate(Route.MyThemes)
                 }) {
                     Text(stringResource(R.string.theme_store_go_my_themes))
                 }
@@ -348,13 +349,13 @@ private fun ThemeStoreModeOnboardingDialog(
         text = {
             Column {
                 Text(stringResource(R.string.theme_store_mode_onboarding_msg), style = FolkType.Summary)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(FolkDimens.Size16))
                 ThemeStoreModeOption(
                     title = stringResource(R.string.theme_store_mode_builtin),
                     description = stringResource(R.string.theme_store_mode_builtin_desc),
                     onClick = { onPick(ThemeStoreMode.BUILTIN) },
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(FolkDimens.Size8))
                 ThemeStoreModeOption(
                     title = stringResource(R.string.theme_store_mode_compat),
                     description = stringResource(R.string.theme_store_mode_compat_desc),
@@ -364,7 +365,7 @@ private fun ThemeStoreModeOnboardingDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            FolkTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.theme_store_cancel))
             }
         },
@@ -389,10 +390,10 @@ private fun ThemeStoreModeOption(
 }
 
 fun searchContentPadding(bottomPadding: Dp) = PaddingValues(
-    start = 16.dp,
-    end = 16.dp,
-    top = 8.dp,
-    bottom = 16.dp + bottomPadding,
+    start = FolkDimens.Size16,
+    end = FolkDimens.Size16,
+    top = FolkDimens.Size8,
+    bottom = FolkDimens.Size16 + bottomPadding,
 )
 
 @Composable
@@ -409,12 +410,12 @@ private fun ThemeResults(
         return
     }
     LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(128.dp),
+        columns = StaggeredGridCells.Adaptive(FolkDimens.Size128),
         modifier = modifier.fillMaxSize(),
         state = gridState,
         contentPadding = contentPadding,
-        verticalItemSpacing = 12.dp,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalItemSpacing = FolkDimens.Size12,
+        horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size12),
     ) {
         items(themes, key = { it.id }) { theme ->
             val local = localThemes.firstOrNull { it.id == theme.id }
@@ -452,11 +453,11 @@ private fun ThemeDetailDialog(
                 }
                 Text(stringResource(R.string.theme_store_source_value, theme.source), style = FolkType.Caption)
                 if (theme.description.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(FolkDimens.Size8))
                     Text(theme.description, style = FolkType.Summary)
                 }
                 if (compatMode && !isDownloaded) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(FolkDimens.Size8))
                     Text(
                         stringResource(R.string.theme_store_mode_compat_hint),
                         style = FolkType.Caption,
@@ -470,7 +471,7 @@ private fun ThemeDetailDialog(
                 isDownloaded -> Button(onClick = onApply) {
                     Text(stringResource(R.string.theme_store_apply))
                 }
-                isDownloading -> LoadingIndicator(modifier = Modifier.width(24.dp))
+                isDownloading -> LoadingIndicator(modifier = Modifier.width(FolkDimens.Size24))
                 else -> Button(onClick = onDownload) {
                     Text(stringResource(R.string.theme_store_download))
                 }
@@ -478,11 +479,11 @@ private fun ThemeDetailDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss) {
+                FolkTextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.theme_store_cancel))
                 }
                 if (isDownloaded) {
-                    TextButton(onClick = onPreview) {
+                    FolkTextButton(onClick = onPreview) {
                         Text(stringResource(R.string.theme_preview_action))
                     }
                 }
@@ -519,11 +520,11 @@ private fun ThemeFilterDialog(
                     shape = FolkShape.Corner16,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(FolkDimens.Size16))
                 Text(stringResource(R.string.theme_store_filter_source), style = FolkType.Title)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(FolkDimens.Size4))
                 androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size8),
                 ) {
                     FilterChip(
                         selected = source == ThemeStoreViewModel.SOURCE_ALL,
@@ -541,11 +542,11 @@ private fun ThemeFilterDialog(
                         label = { Text(stringResource(R.string.theme_source_third_party)) },
                     )
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(FolkDimens.Size16))
                 Text(stringResource(R.string.theme_store_filter_type), style = FolkType.Title)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(FolkDimens.Size4))
                 androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size8),
                 ) {
                     FilterChip(
                         selected = phone,
@@ -561,12 +562,12 @@ private fun ThemeFilterDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onApply(author, source, phone, tablet) }) {
+            FolkButton(onClick = { onApply(author, source, phone, tablet) }) {
                 Text(stringResource(R.string.theme_store_filter_apply))
             }
         },
         dismissButton = {
-            TextButton(onClick = onReset) {
+            FolkTextButton(onClick = onReset) {
                 Text(stringResource(R.string.theme_store_filter_reset))
             }
         },

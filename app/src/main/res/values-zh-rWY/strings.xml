@@ -65,6 +65,8 @@
     <string name="settings_block_kernelpatch_update">遏 KernelPatch 更新</string>
     <string name="settings_block_kernelpatch_update_summary">不示 KernelPatch 更新之告</string>
     <string name="settings_block_androidpatch_update">遏統系補之更新</string>
+    <string name="settings_github_mirror">速 GitHub 之載</string>
+    <string name="settings_github_mirror_summary">借公共鏡像取 GitHub 之文。下載屢敗或甚緩，則啟此術。</string>
     <string name="settings_block_androidpatch_update_summary">不示統系補（APD）更新之告</string>
 
     <string name="reboot">重啟</string>
@@ -84,8 +86,6 @@
     <string name="settings_global_namespace_mode">全局命名域之式</string>
     <string name="settings_global_namespace_mode_summary">凡 Root 之會話，皆用全局掛載之域</string>
     <string name="settings_clear_super_key_dialog">果欲行之乎？</string>
-    <string name="settings_sucompat">舊 su 相容</string>
-    <string name="settings_sucompat_summary">"開舊 su 相容之制（以待 su 不效之時）"</string>
     <string name="settings_selinux_hide">隱 SELinux 之改（試）</string>
     <string name="settings_selinux_hide_summary">"使 SELinux 之改不為用者諸程所覺（此能或未穩，安全之式則寢之）"</string>
     <string name="settings_selinux_hide_warning_title">警</string>
@@ -120,7 +120,6 @@
     <string name="support_or_donate">贊助</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">清 SuperKey</string>
     <string name="patch_set_superkey">置 SuperKey</string>
     <string name="home_patch_set_key_desc">KernelPatch 之惟一憑信</string>
     <string name="home_patch_next_step">次步</string>
@@ -148,6 +147,7 @@
 
     <string name="home_ap_cando_uninstall">卸</string>
     <string name="home_ap_cando_reboot">重啟</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，即刻重啟以行之？</string>
 
     <string name="patch_title">補</string>
 
@@ -198,7 +198,10 @@
     <string name="home_selinux_status_unknown">未詳</string>
 
     <string name="settings_selinux_mode">SELinux 之式</string>
-    <string name="settings_selinux_mode_summary">擇 SELinux 行法之式</string>
+    <string name="settings_selinux_mode_summary">擇開機時行 SELinux 法之方（重啟後生效）。安全之式可禁內核隱匿/繞過。</string>
+    <string name="settings_selinux_mode_magiskpolicy">止</string>
+    <string name="settings_selinux_mode_hide">隱 SELinux</string>
+    <string name="settings_selinux_mode_avc">繞 AVC</string>
     <string name="settings_selinux_mode_enforcing">嚴行（緊）</string>
     <string name="settings_selinux_mode_permissive">寬行（鬆）</string>
     <string name="settings_selinux_current_mode">今：%s</string>
@@ -403,21 +406,18 @@
     <string name="apm_banner_api_examples">API：https://picsum.photos/800/400\n本地：/sdcard/Pictures/Banners</string>
     <!-- API Marketplace -->
     <string name="apm_api_marketplace_title">API 之市</string>
-    <string name="apm_api_preview">預覽</string>
     <string name="apm_api_apply">施之</string>
-    <string name="apm_api_preview_title">API 之預覽</string>
     <string name="apm_api_preview_failed">載預覽而敗</string>
     <string name="apm_api_url_label">API 之址：</string>
     <string name="apm_api_apply_success">API 之源已施</string>
     <string name="apm_api_verifying">方勘…</string>
     <string name="apm_api_retry">再試</string>
     <string name="apm_api_empty">未有可用之 API 源</string>
+    <string name="apm_api_load_failed">載 API 源而敗</string>
     <string name="settings_banner_custom_opacity">題圖之濃淡</string>
     <string name="settings_banner_custom_opacity_summary">題圖用自定之濃淡，不循壁飾之式</string>
     <string name="settings_banner_opacity">題圖之透度</string>
 
-    <string name="settings_donot_store_superkey">不存 SuperKey 於本地</string>
-    <string name="settings_donot_store_superkey_summary">每啟主事，皆須驗 SuperKey</string>
 
 
 
@@ -626,16 +626,8 @@ KernelPatch 須用 boot 之像以補。
     <!-- App Title Strings -->
     <string name="app_title_custom">自定</string>
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
 
     <string name="settings_app_dpi">應用之 DPI</string>
     <string name="dpi_apply_settings">施之</string>
@@ -795,21 +787,6 @@ KernelPatch 須用 boot 之像以補。
     <string name="apm_copy_list_success">件之列已錄</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">統系件之批量裝</string>
-    <string name="apm_bulk_install_list_title">件之列</string>
-    <string name="apm_bulk_install_add">增件</string>
-    <string name="apm_bulk_install_empty">未增件</string>
-    <string name="apm_bulk_install_action">批量裝之</string>
-    <string name="apm_bulk_install_log_title">批量裝之籍</string>
-    <string name="apm_bulk_install_log_start">方始批量之裝...</string>
-    <string name="apm_bulk_install_log_installing">方裝 %1$s</string>
-    <string name="apm_batch_install_full_process">行批量裝之全事</string>
-    <string name="apm_batch_install_full_process_summary">統系件之批量裝，以全事行之</string>
-    <string name="next_module">次件</string>
-    <string name="apm_bulk_install_log_installed">%s 之件已裝。</string>
-    <string name="apm_bulk_install_log_done">諸事皆畢。</string>
-    <string name="apm_bulk_install_first_use_text">此能許爾一時裝諸件，乃速裝之法，宜於裝時不涉緊要之事者。若件須以聲鍵相應，請於規制中開全事之裝。</string>
-    <string name="apm_bulk_install_remove">除</string>
     <string name="apm_first_use_title">迎於統系諸件</string>
     <string name="apm_first_use_text">迎於統系諸件。此用與 Magisk 生態相合之件。點右下之鈕以裝件；亦可用上之裝器，以批量裝件。復有一鍵盡存其副之能，然此法或不宜於諸件，爾宜自為其副。</string>
 
@@ -1015,12 +992,11 @@ KernelPatch 須用 boot 之像以補。
     <string name="profile_avatar_fetch_failed">未能取像</string>
     <string name="profile_crop_avatar">裁像</string>
     <string name="profile_restore_default">復素定</string>
-    <string name="settings_section_general_interface">器面與動效</string>
     <string name="settings_section_general_root">Root 之行止</string>
-    <string name="settings_section_general_mount">統系與掛載</string>
     <string name="settings_section_general_identity">應用之身分</string>
     <string name="settings_section_general_maintenance">修葺</string>
     <string name="settings_section_behavior_display">首頁之現</string>
+    <string name="settings_section_behavior_navigation">行路</string>
     <string name="settings_section_behavior_actions">行止與裝</string>
     <string name="settings_section_function_hide">隱與隔</string>
     <string name="settings_section_function_root">Root 之能</string>
@@ -1304,10 +1280,6 @@ KernelPatch 須用 boot 之像以補。
     <string name="save">存</string>
     <string name="test">試</string>
     <string name="webdav_path_label">徑（如 /Backup）</string>
-    <string name="webdav_view_logs">覽其籍</string>
-    <string name="webdav_backup_logs_title">副之籍</string>
-    <string name="webdav_no_logs">未得籍。</string>
-    <string name="webdav_clear_logs">清</string>
     <string name="settings_enable_local_backup">開本地之副</string>
     <string name="settings_enable_local_backup_summary">存件之副於本地（Downloads/FolkPatch/ModuleBackups）</string>
     <string name="close">閉</string>
@@ -1329,7 +1301,7 @@ KernelPatch 須用 boot 之像以補。
     <string name="script_library_path">徑：%s</string>
     <string name="script_library_confirm_delete">果欲刪此腳本乎？</string>
     <string name="script_library_delete_success">腳本已刪</string>
-    <string name="script_library_delete_failed">刪腳本而敗</string>
+    <string name="script_library_delete_failed">刪腳本而敗：%1$s</string>
     <string name="script_library_add_success">腳本已增</string>
     <string name="script_library_add_failed">增腳本而敗：%s</string>
     <string name="script_library_load_failed">載腳本之庫而敗</string>
@@ -1341,7 +1313,6 @@ KernelPatch 須用 boot 之像以補。
     <string name="settings_predictive_back">預知之返勢</string>
     <string name="settings_predictive_back_summary">開 Android 14+ 之預知返勢動效</string>
 
-    <string name="app_title_superroot">SuperRoot</string>
     <string name="backup_failed">存副而敗：%s</string>
     <string name="delete_failed">刪之而敗：%s</string>
     <string name="delete_remote_backup_confirm">果欲刪其雲之副乎？</string>
@@ -1387,9 +1358,6 @@ KernelPatch 須用 boot 之像以補。
     <string name="settings_no_results">未得所索</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">古</string>
-    <string name="color_generation_custom">自定</string>
-    <string name="color_generation_label">色之式</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1451,4 +1419,72 @@ KernelPatch 須用 boot 之像以補。
     <string name="wallpaper_background_set">背景已易</string>
     <string name="guide_about_entry_title">再看一次引導</string>
     <string name="guide_about_entry_summary">重播首次啟動介紹</string>
+    <string name="mode_select_page_ota_url">自 OTA 之鏈取像以補</string>
+    <string name="mode_select_page_ota_url_summary">自 OTA 之卷取 boot 之像，遂取而補之</string>
+    <string name="patch_ota_dialog_title">自 OTA 之鏈取像以補</string>
+    <string name="patch_ota_url_label">OTA 之鏈</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">請輸正當之址，須以 http:// 或 https:// 起</string>
+    <string name="security_biometric_summary">以本機所錄之強身驗驗之</string>
+    <string name="security_biometric_title">指紋之驗</string>
+    <string name="security_biometric_unavailable">強身驗不可用或已錮，可稍後再試，或於機之設中錄指紋</string>
+    <string name="security_targets_section">所驗之事</string>
+    <string name="security_storage_error">驗證之文不獲讀或存，暫不許更</string>
+    <string name="security_target_module_disable">禁模組</string>
+    <string name="security_target_module_flash">刷分區</string>
+    <string name="security_target_module_install">裝模組</string>
+    <string name="security_target_module_uninstall">卸模組</string>
+    <string name="security_target_protected_summary">行事先以指印驗之</string>
+    <string name="security_target_reboot">重啟</string>
+    <string name="backup_section_targets">所藏之處</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">所副之物</string>
+    <string name="backup_local_enabled">本地之副</string>
+    <string name="backup_local_summary">書於 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">雲端之副</string>
+    <string name="backup_open_folder">開其藏</string>
+    <string name="backup_before_flash">易骨前先副</string>
+    <string name="backup_before_flash_summary">易骨前錄其將易之竅與器</string>
+    <string name="backup_allowlist">許可之籍</string>
+    <string name="backup_partitions">竅</string>
+    <string name="backup_no_partitions">此器無可副之啟竅</string>
+    <string name="backup_partition_boot_summary">道核與 ramdisk；陷於啟環時所賴以復者</string>
+    <string name="backup_partition_init_boot_summary">別有 init_boot 之器所用之常 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">宗門 ramdisk；部分之器可復之</string>
+    <string name="backup_now">即副</string>
+    <string name="backup_running">方副…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">名</string>
+    <string name="backup_webdav_password">密語</string>
+    <string name="backup_webdav_password_set">密語已藏</string>
+    <string name="backup_webdav_path">徑</string>
+    <string name="backup_webdav_test">試其通</string>
+    <string name="backup_webdav_testing">方試…</string>
+    <string name="backup_webdav_test_success">試之而通</string>
+    <string name="backup_webdav_test_failed">試之而敗</string>
+    <string name="backup_open_list">副之列</string>
+    <string name="backup_list_empty">尚無所副</string>
+    <string name="backup_list_loading">方尋其所副…</string>
+    <string name="backup_kind_module">器</string>
+    <string name="backup_kind_allowlist">許可之籍</string>
+    <string name="backup_kind_boot">啟之像</string>
+    <string name="backup_target_local">本地</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未啟所藏</string>
+    <string name="backup_restored">已復 %s</string>
+    <string name="backup_deleted">已刪 %s</string>
+    <string name="backup_delete_title">誠刪此副乎？</string>
+    <string name="backup_result">書 %1$d，略 %2$d，敗 %3$d</string>
+    <string name="backup_modules">器</string>
+    <string name="backup_modules_summary">易骨前錄其所選之契</string>
+    <string name="backup_webdav_browse">覽其藏</string>
+    <string name="backup_partition_boot">啟之像</string>
+    <string name="backup_partition_init_boot">init_boot 之像</string>
+    <string name="backup_partition_vendor_boot">宗門啟之像</string>
+    <string name="backup_action_restore">恢復</string>
+    <string name="backup_restore_image_title">恢復啟動映像？</string>
+    <string name="backup_restore_image_message">恢復 %1$s 將會覆蓋相應嘅啟動分區。</string>
+    <string name="folk_banner_custom_info_update_failed">更新模組資料失敗</string>
+    <string name="webui_download_complete">已取 %1$s</string>
+    <string name="webui_download_failed">取之而敗：%1$s</string>
 </resources>

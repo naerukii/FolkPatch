@@ -1,6 +1,9 @@
 package me.bmax.apatch.ui.theme
 
+import me.bmax.apatch.ui.navigation.Route
+
 import android.content.Context
+import android.media.MediaPlayer
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,16 +21,10 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-import android.view.ViewGroup
-import android.widget.FrameLayout
+import android.util.Log
+import android.view.SurfaceHolder
 import android.widget.VideoView
 import androidx.compose.ui.viewinterop.AndroidView
-import com.ramcosta.composedestinations.generated.destinations.APModuleScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.AppProfileScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.KPModuleScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SettingScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SuperUserScreenDestination
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -42,28 +39,29 @@ internal data class WallpaperAppearance(
     val enabled: Boolean,
     val imageUri: String?,
     val multi: Boolean,
-    val pages: Map<String, String?>,
+    val pages: Map<Route, String?>,
     val videoUri: String?,
     val videoVolume: Float,
     val opacity: Float,
     val blur: Float,
     val dim: DayNightValue,
 ) {
-    fun imageFor(route: String?): String? = if (!multi) imageUri else when (route) {
-        AppProfileScreenDestination.route -> pages[SuperUserScreenDestination.route]
+    fun imageFor(route: Route?): String? = if (!multi) imageUri else when (route) {
         in pageWallpaperSlots -> pages[route]
-        else -> pages[HomeScreenDestination.route]
+        else -> pages[Route.Home]
     }
 
-    fun activeUri(route: String?): String? = if (enabled) videoUri ?: imageFor(route) else null
+    fun activeUri(route: Route?): String? = if (enabled) {
+        videoUri?.takeIf { it.isNotBlank() } ?: imageFor(route)?.takeIf { it.isNotBlank() }
+    } else null
 }
 
 internal val pageWallpaperSlots = mapOf(
-    HomeScreenDestination.route to "background_home",
-    KPModuleScreenDestination.route to "background_kernel",
-    SuperUserScreenDestination.route to "background_superuser",
-    APModuleScreenDestination.route to "background_system_module",
-    SettingScreenDestination.route to "background_settings",
+    Route.Home to "background_home",
+    Route.KPM to "background_kernel",
+    Route.SuperUser to "background_superuser",
+    Route.APM to "background_system_module",
+    Route.Settings to "background_settings",
 )
 
 internal fun currentWallpaperAppearance() = WallpaperAppearance(
@@ -71,11 +69,11 @@ internal fun currentWallpaperAppearance() = WallpaperAppearance(
     imageUri = BackgroundConfig.customBackgroundUri,
     multi = BackgroundConfig.isMultiBackgroundEnabled,
     pages = mapOf(
-        HomeScreenDestination.route to BackgroundConfig.homeBackgroundUri,
-        KPModuleScreenDestination.route to BackgroundConfig.kernelBackgroundUri,
-        SuperUserScreenDestination.route to BackgroundConfig.superuserBackgroundUri,
-        APModuleScreenDestination.route to BackgroundConfig.systemModuleBackgroundUri,
-        SettingScreenDestination.route to BackgroundConfig.settingsBackgroundUri,
+        Route.Home to BackgroundConfig.homeBackgroundUri,
+        Route.KPM to BackgroundConfig.kernelBackgroundUri,
+        Route.SuperUser to BackgroundConfig.superuserBackgroundUri,
+        Route.APM to BackgroundConfig.systemModuleBackgroundUri,
+        Route.Settings to BackgroundConfig.settingsBackgroundUri,
     ),
     videoUri = BackgroundConfig.videoBackgroundUri?.takeIf { it.isNotEmpty() && BackgroundConfig.isVideoBackgroundEnabled },
     videoVolume = BackgroundConfig.videoVolume,
@@ -91,7 +89,7 @@ internal fun currentWallpaperAppearance() = WallpaperAppearance(
  */
 @Composable
 fun BackgroundLayer(
-    currentRoute: String? = null,
+    currentRoute: Route? = null,
 ) {
     val appearance = LocalThemePreviewSnapshot.current?.wallpaper ?: currentWallpaperAppearance()
     val isDarkTheme = LocalThemeDark.current
@@ -101,62 +99,15 @@ fun BackgroundLayer(
     // Only show video if Custom Background is enabled AND Video Background is enabled
     val videoBackgroundUri = appearance.videoUri
     if (appearance.enabled && !videoBackgroundUri.isNullOrEmpty()) {
-        var mediaPlayer by remember { mutableStateOf<android.media.MediaPlayer?>(null) }
-        var videoView by remember { mutableStateOf<VideoView?>(null) }
-
-        DisposableEffect(Unit) {
-            onDispose {
-                try {
-                    videoView?.stopPlayback()
-                    mediaPlayer?.release()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
-
         key(videoBackgroundUri) {
             AndroidView(
                 factory = { ctx ->
-                    object : VideoView(ctx) {
-                        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                            val width = getDefaultSize(0, widthMeasureSpec)
-                            val height = getDefaultSize(0, heightMeasureSpec)
-                            setMeasuredDimension(width, height)
-                        }
-                    }.apply {
-                        layoutParams = FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT
-                        )
+                    WallpaperVideoView(ctx).apply {
                         setVideoPath(videoBackgroundUri)
-                        setOnPreparedListener { mp ->
-                            mp.isLooping = true
-                            mp.setVideoScalingMode(android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
-                            mediaPlayer = mp
-                            val vol = appearance.videoVolume
-                            mp.setVolume(vol, vol)
-                            start()
-                        }
-                        setOnErrorListener { _, _, _ ->
-                            true
-                        }
-                        videoView = this
                     }
                 },
-                update = {
-                    mediaPlayer?.let { mp ->
-                        val vol = appearance.videoVolume
-                        mp.setVolume(vol, vol)
-                    }
-                },
-                onRelease = { view ->
-                    try {
-                        view.stopPlayback()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                },
+                update = { it.volume = appearance.videoVolume },
+                onRelease = { it.release() },
                 modifier = Modifier.fillMaxSize().zIndex(-2f)
             )
         }
@@ -178,7 +129,7 @@ fun BackgroundLayer(
     // Default background (fallback)
     // Fix: When custom background is enabled, MaterialTheme.colorScheme.background is Transparent.
     // We need a solid color here to prevent the window background (often white) from flashing during animations.
-    val fallbackColor = if (appearance.enabled) {
+    val fallbackColor = if (appearance.activeUri(currentRoute) != null) {
         if (isDarkTheme) Color.Black else Color.White
     } else {
         me.bmax.apatch.ui.theme.tokens.FolkTheme.palette.groupedBackground
@@ -206,6 +157,60 @@ fun BackgroundLayer(
             }
         } else {
             RenderBackgroundImage(appearance.imageFor(currentRoute), appearance.blur, dim)
+        }
+    }
+}
+
+private class WallpaperVideoView(context: Context) : VideoView(context), SurfaceHolder.Callback {
+    private var preparedPlayer: MediaPlayer? = null
+
+    var volume = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            applyVolume()
+        }
+
+    init {
+        holder.addCallback(this)
+        setOnPreparedListener { player ->
+            player.isLooping = true
+            player.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
+            preparedPlayer = player
+            applyVolume()
+            start()
+        }
+        setOnErrorListener { _, _, _ ->
+            preparedPlayer = null
+            true
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = getDefaultSize(0, widthMeasureSpec)
+        val height = getDefaultSize(0, heightMeasureSpec)
+        setMeasuredDimension(width, height)
+    }
+
+    override fun surfaceCreated(holder: SurfaceHolder) = Unit
+
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        preparedPlayer = null
+    }
+
+    fun release() {
+        preparedPlayer = null
+        suspend()
+    }
+
+    private fun applyVolume() {
+        try {
+            preparedPlayer?.setVolume(volume, volume)
+        } catch (e: IllegalStateException) {
+            preparedPlayer = null
+            Log.w("BackgroundLayer", "Video wallpaper player rejected volume update", e)
         }
     }
 }

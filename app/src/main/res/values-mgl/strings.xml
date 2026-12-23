@@ -65,6 +65,8 @@
     <string name="settings_block_kernelpatch_update">封印心之契约更新感应</string>
     <string name="settings_block_kernelpatch_update_summary">不再接收来自心之契约的更新讯号</string>
     <string name="settings_block_androidpatch_update">封印魔法阵法更新感应</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">借公共魔镜迎取 GitHub 文件。下载屡屡受阻或迟缓时，施展此咒。</string>
     <string name="settings_block_androidpatch_update_summary">不再接收来自魔法阵法的更新讯号</string>
     <string name="settings_disable_module_update_check">禁用魔法阵更新检查</string>
     <string name="settings_disable_module_update_check_summary">禁用星之魔法阵的自动更新检查</string>
@@ -84,8 +86,6 @@
     <string name="settings_global_namespace_mode">全域魔法领域</string>
     <string name="settings_global_namespace_mode_summary">所有变身仪式共享同一个魔法空间</string>
     <string name="settings_clear_super_key_dialog">确定要继续施展这个魔法吗？</string>
-    <string name="settings_sucompat">旧版魔法使兼容</string>
-    <string name="settings_sucompat_summary">启用 path_probe 探路魔钩，以承旧版魔法使之路</string>
     <string name="settings_selinux_hide">隐藏结界修改（测试）</string>
     <string name="settings_selinux_hide_summary">隐藏魔法结界的修改，防止被凡间进程探测到（此魔法可能不稳定）。安全模式可令其失效。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -111,7 +111,6 @@
     <string name="support_or_donate">支持 / 捐赠魔法</string>
 
     <string name="super_key">心之密钥</string>
-    <string name="clear_super_key">清除心之密钥</string>
     <string name="patch_set_superkey">设定心之密钥</string>
     <string name="home_patch_set_key_desc">心之契约的唯一认证咒语</string>
     <string name="home_patch_next_step">下一步咒语</string>
@@ -139,6 +138,7 @@
 
     <string name="home_ap_cando_uninstall">解除契约</string>
     <string name="home_ap_cando_reboot">重新觉醒</string>
+    <string name="home_kp_reboot_confirm">KernelPatch 已更新，是否现在重新觉醒以施展新法？</string>
 
     <string name="patch_title">施展魔法</string>
 
@@ -188,7 +188,10 @@
     <string name="home_selinux_status_unknown">结界状态未知</string>
 
     <string name="settings_selinux_mode">魔法结界模式</string>
-    <string name="settings_selinux_mode_summary">选择魔法结界的执行模式</string>
+    <string name="settings_selinux_mode_summary">择开机时施展魔法结界法则之术（重启后生效）。安全变身模式可禁内核隐匿/绕过。</string>
+    <string name="settings_selinux_mode_magiskpolicy">关闭</string>
+    <string name="settings_selinux_mode_hide">结界隐匿</string>
+    <string name="settings_selinux_mode_avc">AVC 绕过</string>
     <string name="settings_selinux_mode_enforcing">强制执行 (严格)</string>
     <string name="settings_selinux_mode_permissive">宽容模式 (宽松)</string>
     <string name="settings_selinux_current_mode">当前: %s</string>
@@ -405,21 +408,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n本地: /sdcard/Pictures/Banners</string>
     <!-- API 魔法集市 -->
     <string name="apm_api_marketplace_title">API 魔法集市</string>
-    <string name="apm_api_preview">预见</string>
     <string name="apm_api_apply">施展</string>
-    <string name="apm_api_preview_title">API 魔法预见</string>
     <string name="apm_api_preview_failed">魔法预见失败</string>
     <string name="apm_api_url_label">API 魔法阵地址：</string>
     <string name="apm_api_apply_success">魔法源施展成功</string>
     <string name="apm_api_verifying">魔法鉴定中…</string>
     <string name="apm_api_retry">重新施展</string>
     <string name="apm_api_empty">暂无魔法源</string>
+    <string name="apm_api_load_failed">唤不来魔法源啦</string>
     <string name="settings_banner_custom_opacity">横幅透光率</string>
     <string name="settings_banner_custom_opacity_summary">自定义横幅透光率，不再跟随桌布模式</string>
     <string name="settings_banner_opacity">横幅不透光率</string>
 
-    <string name="settings_donot_store_superkey">不在本地存储心之密钥</string>
-    <string name="settings_donot_store_superkey_summary">每次启动魔法工坊时验证心之密钥</string>
 
     <string name="mode_select_page_title">觉醒</string>
     <string name="mode_select_page_patch_and_install">附魔并觉醒</string>
@@ -721,21 +721,6 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">星之魔法阵批量契约</string>
-    <string name="apm_bulk_install_list_title">魔法阵列表</string>
-    <string name="apm_bulk_install_add">添加魔法阵</string>
-    <string name="apm_bulk_install_empty">未添加魔法阵</string>
-    <string name="apm_bulk_install_action">批量契约</string>
-    <string name="apm_bulk_install_log_title">批量契约记录</string>
-    <string name="apm_bulk_install_log_start">开始批量契约...</string>
-    <string name="apm_bulk_install_log_installing">正在契约 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量契约仪式</string>
-    <string name="apm_batch_install_full_process_summary">使用完整仪式进行魔法阵批量契约</string>
-    <string name="next_module">下一个魔法阵</string>
-    <string name="apm_bulk_install_log_installed">魔法阵 %s 契约完成。</string>
-    <string name="apm_bulk_install_log_done">所有魔法仪式已完成。</string>
-    <string name="apm_bulk_install_first_use_text">这个功能允许你一次性施展多个魔法阵，属于快速施法，适合施展一些过程中没有涉及咒语咏唱的魔法阵，涉及咏唱古代咒语的请去设置启用完整仪式模式</string>
-    <string name="apm_bulk_install_remove">移除</string>
     <string name="apm_first_use_title">欢迎使用星之魔法阵</string>
     <string name="apm_first_use_text">欢迎使用星之魔法阵，这里使用的是兼容Magisk生态的魔法阵，点击右下角的按钮可以施展魔法阵，你也可以使用顶部的施法器批量施展魔法阵，还提供了一个功能一键备份全部魔法阵，但是注意这种方案不一定适用全部魔法阵，还是自己多加备份</string>
 
@@ -938,12 +923,11 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="profile_crop_avatar">裁切魔法头像</string>
     <string name="profile_restore_default">回归初始</string>
     <string name="settings_section_general_basics">魔法升级</string>
-    <string name="settings_section_general_interface">幻境动效</string>
     <string name="settings_section_general_root">根源魔力</string>
-    <string name="settings_section_general_mount">结界挂载</string>
     <string name="settings_section_general_identity">魔法身份</string>
     <string name="settings_section_general_maintenance">魔力净化</string>
     <string name="settings_section_behavior_display">魔法主页</string>
+    <string name="settings_section_behavior_navigation">导航咒文</string>
     <string name="settings_section_behavior_actions">咒式与安装</string>
     <string name="settings_section_function_hide">隐匿结界</string>
     <string name="settings_section_function_root">根源魔法</string>
@@ -1099,10 +1083,6 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="save">缔结</string>
     <string name="test">试炼</string>
     <string name="webdav_path_label">次源路径 (如 /Backup)</string>
-    <string name="webdav_view_logs">查看魔法书</string>
-    <string name="webdav_backup_logs_title">投影记录</string>
-    <string name="webdav_no_logs">魔法书是空的</string>
-    <string name="webdav_clear_logs">遗忘</string>
     <string name="settings_enable_local_backup">开启现世留影</string>
     <string name="settings_enable_local_backup_summary">将道具留影在现世 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">合上魔法书</string>
@@ -1126,7 +1106,7 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="script_library_path">魔法路径：%s</string>
     <string name="script_library_confirm_delete">真的要遗忘这个咒语吗？</string>
     <string name="script_library_delete_success">咒语已遗忘</string>
-    <string name="script_library_delete_failed">遗忘咒语失败</string>
+    <string name="script_library_delete_failed">遗忘咒语失败: %1$s</string>
     <string name="script_library_add_success">咒语已添加</string>
     <string name="script_library_add_failed">添加咒语失败：%s</string>
     <string name="script_library_load_failed">打开魔法书失败</string>
@@ -1200,8 +1180,6 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="theme_download_finalizing">魔法凝聚中...</string>
     <string name="settings_predictive_back">预知回溯魔法手势</string>
     <string name="settings_predictive_back_summary">启用 Android 14+ 的预知回溯魔法动画</string>
-    <string name="settings_expressive_motion">魔法動勢</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的動勢曲線</string>
 
     <string name="home_device_status_battery_charging">魔力充盈中</string>
     <string name="home_device_status_cpu_temp">魔法温度</string>
@@ -1271,9 +1249,6 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="settings_no_results">Илэрц олдсонгүй</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典魔法</string>
-    <string name="color_generation_custom">自定义魔法</string>
-    <string name="color_generation_label">色彩魔法模式</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1382,4 +1357,73 @@ KernelPatch 魔法阵需要 boot 核心来施展。
     <string name="sort_desc">降序</string>
     <string name="guide_about_entry_title">再看一次入门引导</string>
     <string name="guide_about_entry_summary">重播第一次开场的介绍</string>
+    <string name="mode_select_page_ota_url">自 OTA 星门附魔</string>
+    <string name="mode_select_page_ota_url_summary">从 OTA 星门召唤魔法容器并当场附魔</string>
+    <string name="patch_ota_dialog_title">自 OTA 星门附魔</string>
+    <string name="patch_ota_url_label">OTA 星门</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">请输入有效的魔法星门地址（http:// 或 https://）</string>
+    <string name="security_biometric_summary">使用本法器已录入的强生物识别进行检定。</string>
+    <string name="security_biometric_title">指纹检定</string>
+    <string name="security_biometric_unavailable">强生物识别暂不可用或已封锁，请稍后重试，或在魔法界设定中录入指纹。</string>
+    <string name="security_targets_section">检定的事项</string>
+    <string name="security_storage_error">咒印数据无法读取或保存，暂不允许修改。</string>
+    <string name="security_target_module_disable">封印魔法阵</string>
+    <string name="security_target_module_flash">注入星域</string>
+    <string name="security_target_module_install">结下魔法阵</string>
+    <string name="security_target_module_uninstall">解除魔法阵</string>
+    <string name="security_target_protected_summary">以预设方式检定。</string>
+    <string name="security_target_reboot">重新觉醒</string>
+    <string name="backup_section_targets">封印之所</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">封印之物</string>
+    <string name="backup_local_enabled">现世留影</string>
+    <string name="backup_local_summary">铭刻于 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">异界留影</string>
+    <string name="backup_open_folder">开启魔法柜</string>
+    <string name="backup_before_flash">施法前先封印</string>
+    <string name="backup_before_flash_summary">施法前将待替的魔法阵与使魔尽数封存</string>
+    <string name="backup_allowlist">契约名录</string>
+    <string name="backup_partitions">魔法阵</string>
+    <string name="backup_no_partitions">此魔法器无可封印的启动魔法阵</string>
+    <string name="backup_partition_boot_summary">魔核与 ramdisk；陷入轮回时赖以归返</string>
+    <string name="backup_partition_init_boot_summary">独辟 init_boot 之器所用的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">工房 ramdisk；部分器可复其原貌</string>
+    <string name="backup_now">即刻封印</string>
+    <string name="backup_running">正在封印…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">魔女之名</string>
+    <string name="backup_webdav_password">魔力印记</string>
+    <string name="backup_webdav_password_set">魔力印记已封存</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">试其契约</string>
+    <string name="backup_webdav_testing">正在缔结…</string>
+    <string name="backup_webdav_test_success">契约缔结成功</string>
+    <string name="backup_webdav_test_failed">契约缔结失败</string>
+    <string name="backup_open_list">记忆回廊</string>
+    <string name="backup_list_empty">尚无封印</string>
+    <string name="backup_list_loading">正在回溯记忆…</string>
+    <string name="backup_kind_module">使魔</string>
+    <string name="backup_kind_allowlist">契约名录</string>
+    <string name="backup_kind_boot">启动之像</string>
+    <string name="backup_target_local">现世</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未开启任何封印之所</string>
+    <string name="backup_restored">已召回 %s</string>
+    <string name="backup_deleted">已放逐 %s</string>
+    <string name="backup_delete_title">当真放逐此封印？</string>
+    <string name="backup_result">已铭刻 %1$d，略过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">封印失败: %s</string>
+    <string name="backup_modules">使魔</string>
+    <string name="backup_modules_summary">施法前将所选使魔之契封存</string>
+    <string name="backup_webdav_browse">探访异界</string>
+    <string name="backup_partition_boot">启动之像</string>
+    <string name="backup_partition_init_boot">init_boot 之像</string>
+    <string name="backup_partition_vendor_boot">工房启动之像</string>
+    <string name="backup_action_restore">复原</string>
+    <string name="backup_restore_image_title">复原启动镜像？</string>
+    <string name="backup_restore_image_message">复原 %1$s 将覆盖对应的启动分区。</string>
+    <string name="folk_banner_custom_info_update_failed">无法更新模块信息</string>
+    <string name="webui_download_complete">下载完成 %1$s</string>
+    <string name="webui_download_failed">下载失败：%1$s</string>
 </resources>

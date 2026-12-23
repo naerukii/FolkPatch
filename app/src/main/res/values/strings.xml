@@ -66,6 +66,8 @@
     <string name="settings_block_kernelpatch_update">Block KernelPatch Update</string>
     <string name="settings_block_kernelpatch_update_summary">Do not show KernelPatch update notifications</string>
     <string name="settings_block_androidpatch_update">Block System Patch Update</string>
+    <string name="settings_github_mirror">Speed up GitHub downloads</string>
+    <string name="settings_github_mirror_summary">Download GitHub files through a public mirror. Turn this on when downloads keep failing or are very slow.</string>
     <string name="settings_block_androidpatch_update_summary">Do not show system patch (APD) update notifications</string>
 
     <string name="reboot">Reboot</string>
@@ -85,8 +87,6 @@
     <string name="settings_global_namespace_mode">Global namespace mode</string>
     <string name="settings_global_namespace_mode_summary">All root sessions use the global mount namespace</string>
     <string name="settings_clear_super_key_dialog">Do you really want to proceed?</string>
-    <string name="settings_sucompat">Legacy su compatibility</string>
-    <string name="settings_sucompat_summary">"Enable legacy su compatibility (for when su doesn't work)"</string>
     <string name="settings_selinux_hide">Hide SELinux modification (Test)</string>
     <string name="settings_selinux_hide_summary">"Hide SELinux changes from being detected by user processes (this feature may be unstable). Safe mode disables this feature."</string>
     <string name="settings_selinux_hide_warning_title">Warning</string>
@@ -121,7 +121,6 @@
     <string name="support_or_donate">Support / Donate</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Clear SuperKey</string>
     <string name="patch_set_superkey">Set SuperKey</string>
     <string name="home_patch_set_key_desc">Only credential for KernelPatch</string>
     <string name="home_patch_next_step">Next step</string>
@@ -155,6 +154,7 @@
 
     <string name="home_ap_cando_uninstall">Uninstall</string>
     <string name="home_ap_cando_reboot">Reboot</string>
+    <string name="home_kp_reboot_confirm">KernelPatch has been updated. Reboot now to apply it?</string>
 
     <string name="patch_title">Patch</string>
 
@@ -205,7 +205,10 @@
     <string name="home_selinux_status_unknown">Unknown</string>
 
     <string name="settings_selinux_mode">SELinux Mode</string>
-    <string name="settings_selinux_mode_summary">Select SELinux enforcement mode</string>
+    <string name="settings_selinux_mode_summary">Choose how SELinux rules are applied on boot (reboot required). Safe mode disables kernel bypass/hide.</string>
+    <string name="settings_selinux_mode_magiskpolicy">Off</string>
+    <string name="settings_selinux_mode_hide">SELinux Hide</string>
+    <string name="settings_selinux_mode_avc">AVC Bypass</string>
     <string name="settings_selinux_mode_enforcing">Enforcing (Strict)</string>
     <string name="settings_selinux_mode_permissive">Permissive (Lenient)</string>
     <string name="settings_selinux_current_mode">Current: %s</string>
@@ -391,6 +394,7 @@
     <string name="folk_banner_custom_info_save">Save</string>
     <string name="folk_banner_custom_info_reset">Reset</string>
     <string name="folk_banner_custom_info_saved">Module info saved for %s</string>
+    <string name="folk_banner_custom_info_update_failed">Could not update module info</string>
     <string name="folk_banner_custom_info_reset_done">Module info reset for %s</string>
     <string name="apm_banner_api_mode">API Mode</string>
     <string name="apm_banner_api_mode_summary">Use random image API or local directory for module banners</string>
@@ -408,21 +412,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLocal: /sdcard/Pictures/Banners</string>
     <!-- API Marketplace -->
     <string name="apm_api_marketplace_title">API Marketplace</string>
-    <string name="apm_api_preview">Preview</string>
     <string name="apm_api_apply">Apply</string>
-    <string name="apm_api_preview_title">API Preview</string>
     <string name="apm_api_preview_failed">Failed to load preview</string>
     <string name="apm_api_url_label">API URL:</string>
     <string name="apm_api_apply_success">API source applied successfully</string>
     <string name="apm_api_verifying">Verifying…</string>
     <string name="apm_api_retry">Retry</string>
     <string name="apm_api_empty">No API sources available</string>
+    <string name="apm_api_load_failed">Failed to load API sources</string>
     <string name="settings_banner_custom_opacity">Banner Opacity</string>
     <string name="settings_banner_custom_opacity_summary">Use custom opacity for banners instead of following wallpaper mode</string>
     <string name="settings_banner_opacity">Banner transparency</string>
 
-    <string name="settings_donot_store_superkey">Don\'t store SuperKey in local</string>
-    <string name="settings_donot_store_superkey_summary">Authenticate the SuperKey every time the manager starts</string>
 
 
 
@@ -631,16 +632,8 @@ Here are some possible reasons for authentication failure—please check which o
     <!-- App Title Strings -->
     <string name="app_title_custom">Custom</string>
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
 
     <string name="settings_app_dpi">App DPI</string>
     <string name="settings_page_scale">Page scale</string>
@@ -805,21 +798,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="apm_copy_list_success">Module list copied</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">System Module Bulk Install</string>
-    <string name="apm_bulk_install_list_title">Modules List</string>
-    <string name="apm_bulk_install_add">Add Modules</string>
-    <string name="apm_bulk_install_empty">No modules added</string>
-    <string name="apm_bulk_install_action">Bulk Install</string>
-    <string name="apm_bulk_install_log_title">Bulk Install Log</string>
-    <string name="apm_bulk_install_log_start">Starting bulk installation...</string>
-    <string name="apm_bulk_install_log_installing">Installing %1$s</string>
-    <string name="apm_batch_install_full_process">Complete batch install process</string>
-    <string name="apm_batch_install_full_process_summary">System module batch installation is performed using the complete process</string>
-    <string name="next_module">Next module</string>
-    <string name="apm_bulk_install_log_installed">Module %s installed.</string>
-    <string name="apm_bulk_install_log_done">All operations completed.</string>
-    <string name="apm_bulk_install_first_use_text">This feature allows you to install multiple modules at once. It is a quick install method suitable for modules that do not involve key operations during installation. For modules requiring volume key interactions, please enable the complete process install mode in settings.</string>
-    <string name="apm_bulk_install_remove">Remove</string>
     <string name="apm_first_use_title">Welcome to System Modules</string>
     <string name="apm_first_use_text">Welcome to System Modules, this uses modules compatible with the Magisk ecosystem. Click the button in the bottom right corner to install modules. You can also use the installer at the top to batch install modules. A feature to backup all modules with one click is also provided, but note that this solution may not be suitable for all modules, so you should make your own backups.</string>
 
@@ -1030,12 +1008,11 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="profile_avatar_fetch_failed">Couldn\'t fetch the avatar</string>
     <string name="profile_crop_avatar">Crop avatar</string>
     <string name="profile_restore_default">Restore defaults</string>
-    <string name="settings_section_general_interface">Interface &amp; Motion</string>
     <string name="settings_section_general_root">Root Behavior</string>
-    <string name="settings_section_general_mount">System &amp; Mount</string>
     <string name="settings_section_general_identity">App Identity</string>
     <string name="settings_section_general_maintenance">Maintenance</string>
     <string name="settings_section_behavior_display">Home Display</string>
+    <string name="settings_section_behavior_navigation">Navigation</string>
     <string name="settings_section_behavior_actions">Actions &amp; Install</string>
     <string name="settings_section_function_hide">Hide &amp; Isolate</string>
     <string name="settings_section_function_root">Root Features</string>
@@ -1322,10 +1299,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="save">Save</string>
     <string name="test">Test</string>
     <string name="webdav_path_label">Path (e.g. /Backup)</string>
-    <string name="webdav_view_logs">View Logs</string>
-    <string name="webdav_backup_logs_title">Backup Logs</string>
-    <string name="webdav_no_logs">No logs found.</string>
-    <string name="webdav_clear_logs">Clear</string>
     <string name="settings_enable_local_backup">Enable Local Backup</string>
     <string name="settings_enable_local_backup_summary">Backup modules to local storage (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Close</string>
@@ -1347,7 +1320,7 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="script_library_path">Path: %s</string>
     <string name="script_library_confirm_delete">Confirm to delete script?</string>
     <string name="script_library_delete_success">Script deleted successfully</string>
-    <string name="script_library_delete_failed">Failed to delete script</string>
+    <string name="script_library_delete_failed">Failed to delete script: %1$s</string>
     <string name="script_library_add_success">Script added successfully</string>
     <string name="script_library_add_failed">Failed to add script: %s</string>
     <string name="script_library_load_failed">Failed to load script library</string>
@@ -1358,11 +1331,56 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="script_library_log_save_failed">Failed to save log: %s</string>
     <string name="settings_predictive_back">Predictive Back Gesture</string>
     <string name="settings_predictive_back_summary">Enable the Android 14+ predictive back gesture animation</string>
-    <string name="settings_expressive_motion">Expressive motion</string>
-    <string name="settings_expressive_motion_summary">Use the Material 3 Expressive motion curves</string>
 
-    <string name="app_title_superroot">SuperRoot</string>
     <string name="backup_failed">Backup failed: %s</string>
+    <string name="backup_section_targets">Destinations</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Content</string>
+    <string name="backup_local_enabled">Local backup</string>
+    <string name="backup_local_summary">Write to Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV backup</string>
+    <string name="backup_open_folder">Open backup folder</string>
+    <string name="backup_before_flash">Back up before flashing</string>
+    <string name="backup_before_flash_summary">Snapshot the partitions and modules a flash replaces</string>
+    <string name="backup_modules">Modules</string>
+    <string name="backup_modules_summary">Archived before a flash from the installers you select</string>
+    <string name="backup_allowlist">Allow-list</string>
+    <string name="backup_partitions">Partitions</string>
+    <string name="backup_no_partitions">This device exposes no bootable partitions</string>
+    <string name="backup_partition_boot">Boot image</string>
+    <string name="backup_partition_boot_summary">Kernel and ramdisk; required to recover a boot loop</string>
+    <string name="backup_partition_init_boot">Init boot image</string>
+    <string name="backup_partition_init_boot_summary">Generic ramdisk on devices with a separate init_boot</string>
+    <string name="backup_partition_vendor_boot">Vendor boot image</string>
+    <string name="backup_partition_vendor_boot_summary">Vendor ramdisk; restored by some devices</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_running">Backing up…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Username</string>
+    <string name="backup_webdav_password">Password</string>
+    <string name="backup_webdav_password_set">A password is stored</string>
+    <string name="backup_webdav_path">Path</string>
+    <string name="backup_webdav_browse">Browse server</string>
+    <string name="backup_webdav_test">Test connection</string>
+    <string name="backup_webdav_testing">Testing…</string>
+    <string name="backup_webdav_test_success">Connection succeeded</string>
+    <string name="backup_webdav_test_failed">Connection failed</string>
+    <string name="backup_open_list">Backup list</string>
+    <string name="backup_list_empty">No backups yet</string>
+    <string name="backup_list_loading">Looking for backups…</string>
+    <string name="backup_kind_module">Modules</string>
+    <string name="backup_kind_allowlist">Allow-list</string>
+    <string name="backup_kind_boot">Boot images</string>
+    <string name="backup_target_local">Local</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">No destination enabled</string>
+    <string name="backup_restored">Restored %s</string>
+    <string name="backup_deleted">Deleted %s</string>
+    <string name="backup_delete_title">Delete this backup?</string>
+    <string name="backup_action_restore">Restore</string>
+    <string name="backup_restore_image_title">Restore boot image?</string>
+    <string name="backup_restore_image_message">Restoring %1$s overwrites its boot partition.</string>
+    <string name="backup_result">Written %1$d, skipped %2$d, failed %3$d</string>
     <string name="delete_failed">Delete failed: %s</string>
     <string name="delete_remote_backup_confirm">Are you sure you want to delete the cloud backup?</string>
     <string name="delete_success">Delete successful</string>
@@ -1407,9 +1425,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="settings_no_results">No results found</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Classic</string>
-    <string name="color_generation_custom">Custom</string>
-    <string name="color_generation_label">Color Mode</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1477,4 +1492,24 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="module_sort_kind_action" translatable="false">Action</string>
     <string name="guide_about_entry_title">Show welcome guide again</string>
     <string name="guide_about_entry_summary">Replay the first-launch introduction</string>
+
+    <string name="mode_select_page_ota_url">Extract and patch from an OTA URL</string>
+    <string name="mode_select_page_ota_url_summary">Download the boot image from an OTA zip and patch it directly</string>
+    <string name="patch_ota_dialog_title">Extract and patch from OTA URL</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Enter a valid http:// or https:// URL</string>
+    <string name="security_biometric_summary">Verify with a strong biometric enrolled on this device.</string>
+    <string name="security_biometric_title">Fingerprint verification</string>
+    <string name="security_biometric_unavailable">Strong biometric verification is unavailable or locked. Try again later, or enroll a fingerprint in device settings.</string>
+    <string name="security_targets_section">Items to verify</string>
+    <string name="security_storage_error">Authentication data could not be read or saved. No changes are allowed.</string>
+    <string name="security_target_module_disable">Module disabling</string>
+    <string name="security_target_module_flash">Flash a partition</string>
+    <string name="security_target_module_install">Module installation</string>
+    <string name="security_target_module_uninstall">Module removal</string>
+    <string name="security_target_protected_summary">Asks for a fingerprint before running the action.</string>
+    <string name="security_target_reboot">Reboot</string>
+    <string name="webui_download_complete">Downloaded %1$s</string>
+    <string name="webui_download_failed">Download failed: %1$s</string>
 </resources>

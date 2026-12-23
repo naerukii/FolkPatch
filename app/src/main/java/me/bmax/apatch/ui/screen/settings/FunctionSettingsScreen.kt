@@ -1,22 +1,7 @@
 package me.bmax.apatch.ui.screen.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import me.bmax.apatch.ui.navigation.Route
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,18 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import android.system.Os
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.MountCleanupScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.FolkZygiskPanelScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SuiPermissionsScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
@@ -44,7 +20,6 @@ import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.util.isHideServiceEnabled as checkHideServiceEnabled
 import me.bmax.apatch.util.isUtsSpoofEnabled as checkUtsSpoofEnabled
 import me.bmax.apatch.util.setUtsSpoofEnabled
@@ -59,16 +34,15 @@ import me.bmax.apatch.util.isNetIsolateEnabled as checkNetIsolateEnabled
 import me.bmax.apatch.util.readNetIsolateUids
 import me.bmax.apatch.util.writePathHideUids
 import me.bmax.apatch.util.ui.LocalSnackbarHost
-import me.bmax.apatch.util.ui.NavigationBarsSpacer
 import me.bmax.apatch.ui.component.folk.FolkSettingsScaffold
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.FlowPreview
 import me.bmax.apatch.ui.component.folk.FolkStateView
+import me.bmax.apatch.ui.component.folk.ExpressiveConfirmDialog
 
 @OptIn(FlowPreview::class, ExperimentalMaterial3Api::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun FunctionSettingsScreen(navigator: DestinationsNavigator, highlightKey: String? = null) {
+fun FunctionSettingsScreen(navigator: Navigator, highlightKey: String? = null) {
     val availability = LocalSettingsAvailability.current
     if (!availability.functionsReady) {
         FolkSettingsScaffold(
@@ -211,7 +185,6 @@ fun FunctionSettingsScreen(navigator: DestinationsNavigator, highlightKey: Strin
     }
 
     val snackBarHost = LocalSnackbarHost.current
-    val flat = BackgroundConfig.isCustomBackgroundEnabled || BackgroundConfig.settingsBackgroundUri != null
 
     val actions = remember(settings, context, scope, snackBarHost) {
         FunctionSettingsActions(context, scope, snackBarHost, settings)
@@ -255,10 +228,9 @@ fun FunctionSettingsScreen(navigator: DestinationsNavigator, highlightKey: Strin
                     selectedUids = selectedUids,
                     onUidToggle = actions::onUidToggle,
                     onUidRemoveStale = {},
-                    onOpenMountCleanup = { navigator.navigate(MountCleanupScreenDestination) },
-                    onOpenFolkZygiskPanel = { navigator.navigate(FolkZygiskPanelScreenDestination) },
-                    onOpenSuiPermissions = { navigator.navigate(SuiPermissionsScreenDestination) },
-                    flat = flat,
+                    onOpenMountCleanup = { navigator.navigate(Route.MountCleanup) },
+                    onOpenFolkZygiskPanel = { navigator.navigate(Route.FolkZygiskPanel) },
+                    onOpenSuiPermissions = { navigator.navigate(Route.SuiPermissions) },
                     highlightKey = highlightKey,
                     isNetIsolateEnabled = isNetIsolateEnabled,
                     onNetIsolateChange = actions::onNetIsolateChange,
@@ -276,22 +248,13 @@ fun FunctionSettingsScreen(navigator: DestinationsNavigator, highlightKey: Strin
     }
 
     if (showJailbreakSoftRebootDialog) {
-        AlertDialog(
-            onDismissRequest = serviceActions::onJailbreakSoftRebootDismiss,
-            title = { Text(stringResource(R.string.settings_jailbreak_restart_framework)) },
-            text = { Text(stringResource(R.string.settings_jailbreak_restart_framework_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = serviceActions::onJailbreakSoftRebootConfirm,
-                ) {
-                    Text(stringResource(R.string.settings_jailbreak_restart_framework))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = serviceActions::onJailbreakSoftRebootDismiss) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+        ExpressiveConfirmDialog(
+            title = stringResource(R.string.settings_jailbreak_restart_framework),
+            message = stringResource(R.string.settings_jailbreak_restart_framework_message),
+            confirmText = stringResource(R.string.settings_jailbreak_restart_framework),
+            dismissText = stringResource(android.R.string.cancel),
+            onConfirm = serviceActions::onJailbreakSoftRebootConfirm,
+            onDismiss = serviceActions::onJailbreakSoftRebootDismiss,
         )
     }
 }

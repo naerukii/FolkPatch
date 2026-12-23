@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Context
 import android.content.SharedPreferences
@@ -29,7 +31,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,7 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,6 +74,7 @@ import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
 import me.bmax.apatch.util.DownloadListener
+import me.bmax.apatch.util.GithubMirror
 import me.bmax.apatch.util.download
 import me.bmax.apatch.util.reboot
 import me.bmax.apatch.util.uninstallModule
@@ -91,14 +93,13 @@ import sh.calvin.reorderable.rememberReorderableLazyStaggeredGridState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModuleList(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     viewModel: APModuleViewModel,
     modules: List<APModuleViewModel.ModuleInfo>,
     showMoreModuleInfo: Boolean,
     foldSystemModule: Boolean,
     simpleListBottomBar: Boolean,
     splicedCardGroup: Boolean,
-    checkStrongBiometric: suspend () -> Boolean,
     modifier: Modifier = Modifier,
     scrollConnection: NestedScrollConnection? = null,
     state: LazyListState,
@@ -161,7 +162,7 @@ fun ModuleList(
             withContext(Dispatchers.IO) {
                 if (Patterns.WEB_URL.matcher(changelogUrl).matches()) {
                     apApp.okhttpClient.newCall(
-                        okhttp3.Request.Builder().url(changelogUrl).build()
+                        okhttp3.Request.Builder().url(GithubMirror.mirrorOrOriginal(changelogUrl)).build()
                     ).execute().body!!.string()
                 } else {
                     changelogUrl
@@ -205,7 +206,6 @@ fun ModuleList(
     }
 
     suspend fun onModuleUninstall(module: APModuleViewModel.ModuleInfo) {
-        if (!checkStrongBiometric()) return
         val confirmResult = confirmDialog.awaitConfirm(
             moduleStr,
             content = moduleUninstallConfirm.format(module.name),
@@ -236,7 +236,6 @@ fun ModuleList(
     }
 
     suspend fun onModuleUndoUninstall(module: APModuleViewModel.ModuleInfo) {
-        if (!checkStrongBiometric()) return
 
         val success = loadingDialog.withLoading {
             withContext(Dispatchers.IO) {
@@ -272,7 +271,6 @@ fun ModuleList(
             },
             snackBarHost = snackBarHost,
             context = context,
-            checkStrongBiometric = checkStrongBiometric,
             loadingDialog = loadingDialog,
             failedEnable = failedEnable,
             failedDisable = failedDisable,
@@ -414,7 +412,7 @@ fun ModuleList(
                                         modifier = Modifier.padding(horizontal = FolkDimens.Size16)
                                     )
                                     Spacer(Modifier.height(FolkDimens.Size12))
-                                    Button(onClick = { viewModel.fetchModuleList() }) {
+                                    FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                         Text(stringResource(R.string.retry))
                                     }
                                 }
@@ -450,7 +448,6 @@ fun ModuleList(
                     remember(bottomClearance) {
                         PaddingValues(
                             start = FolkDimens.Size0,
-                            top = FolkDimens.Size16,
                             end = FolkDimens.Size0,
                             bottom = bottomClearance
                         )
@@ -509,7 +506,7 @@ fun ModuleList(
                                         modifier = Modifier.padding(horizontal = FolkDimens.Size16)
                                     )
                                     Spacer(Modifier.height(FolkDimens.Size12))
-                                    Button(onClick = { viewModel.fetchModuleList() }) {
+                                    FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                         Text(stringResource(R.string.retry))
                                     }
                                 }

@@ -61,7 +61,6 @@ fun FunctionSettingsContent(
     onNetIsolateChange: (Boolean) -> Unit,
     niSelectedUids: Set<Int>,
     onNiUidToggle: (Int) -> Unit,
-    flat: Boolean = false,
     highlightKey: String? = null,
 ) {
     val hideServiceTitle = stringResource(id = R.string.settings_hide_service)
@@ -88,7 +87,10 @@ fun FunctionSettingsContent(
         suiState.message?.let { suiSnackbar.showSnackbar(suiContext.getString(it)) }
     }
 
-    SegmentedColumn(flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(
+        title = stringResource(R.string.settings_section_function_root),
+        highlightKey = highlightKey,
+    ) {
         item(key = "function_jailbreak", visible = kPatchReady && aPatchReady && jailbreakAvailable) {
             SegmentedSwitchItem(
                 icon = Icons.Outlined.LockOpen,
@@ -117,6 +119,7 @@ fun FunctionSettingsContent(
                 onClick = onOpenMountCleanup,
             )
         }
+        functionFolkMountItem()
         functionFolkZygiskItems(onOpenPanel = onOpenFolkZygiskPanel)
         functionSuiItems(
             state = suiState,
@@ -135,8 +138,13 @@ fun FunctionSettingsContent(
             onRepair = { suiScope.launch { SuiStore.refresh(SuiAction.Repair) } },
             onOpenPermissions = onOpenSuiPermissions,
         )
+    }
+
+    SegmentedColumn(
+        title = stringResource(R.string.settings_section_function_hide),
+        highlightKey = highlightKey,
+    ) {
         functionSettingsHideItems(
-            flat = flat,
             kPatchReady = kPatchReady,
             aPatchReady = aPatchReady,
             isKernelSpoofEnabled = isKernelSpoofEnabled,

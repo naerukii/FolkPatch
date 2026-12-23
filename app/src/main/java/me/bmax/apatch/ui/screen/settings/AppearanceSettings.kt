@@ -1,39 +1,21 @@
 package me.bmax.apatch.ui.screen.settings
 
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
-import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import me.bmax.apatch.ui.theme.ColorGenerationMode
 import me.bmax.apatch.ui.theme.ColorStandard
 import me.bmax.apatch.ui.theme.ColorStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
-import java.io.File
-import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.content.edit
 import kotlinx.coroutines.launch
 import me.bmax.apatch.APApplication
@@ -41,7 +23,6 @@ import me.bmax.apatch.R
 
 import me.bmax.apatch.ui.component.ThemeMode
 import me.bmax.apatch.ui.component.rememberLoadingDialog
-import me.bmax.apatch.ui.component.LoadingDialogHandle
 import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.ui.theme.FontConfig
 import me.bmax.apatch.ui.theme.refreshTheme
@@ -55,11 +36,6 @@ import me.bmax.apatch.ui.screen.settings.appearance.AppearanceDashboardCardSecti
 import me.bmax.apatch.ui.screen.settings.appearance.AppearanceLayoutSection
 import me.bmax.apatch.ui.screen.settings.appearance.AppearanceNightModeSection
 import me.bmax.apatch.ui.screen.settings.appearance.AppearanceThemeIoDialogs
-import me.bmax.apatch.ui.screen.settings.appearance.ThemeExportDialog
-import me.bmax.apatch.ui.screen.settings.appearance.ThemeImportDialog
-import me.bmax.apatch.util.ui.APDialogBlurBehindUtils
-import me.bmax.apatch.util.ui.NavigationBarsSpacer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -71,6 +47,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import me.bmax.apatch.ui.component.folk.folkPressScale
+import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,7 +101,6 @@ fun AppearanceSettingsContent(
 
     var customColorScheme by remember { mutableStateOf(prefs.getString("custom_color", "indigo")) }
     var amoledTheme by remember { mutableStateOf(prefs.getBoolean("amoled_theme", false)) }
-    var colorGenerationMode by remember { mutableStateOf(ColorGenerationMode.fromKey(prefs.getString("color_generation_mode", "custom"))) }
     var colorStandard by remember { mutableStateOf(ColorStandard.fromName(prefs.getString("color_standard", "M3E_2025"))) }
     var colorStyle by remember { mutableStateOf(ColorStyle.fromName(prefs.getString("color_style", "TONAL_SPOT"))) }
 
@@ -136,7 +113,6 @@ fun AppearanceSettingsContent(
         selectedFontMode = FontConfig.fontMode
         customColorScheme = prefs.getString("custom_color", "indigo")
         amoledTheme = prefs.getBoolean("amoled_theme", false)
-        colorGenerationMode = ColorGenerationMode.fromKey(prefs.getString("color_generation_mode", "custom"))
         colorStandard = ColorStandard.fromName(prefs.getString("color_standard", "M3E_2025"))
         colorStyle = ColorStyle.fromName(prefs.getString("color_style", "TONAL_SPOT"))
         currentStyle = prefs.getString("home_layout_style", APApplication.HOME_LAYOUT_STYLE_DEFAULT)
@@ -155,7 +131,6 @@ fun AppearanceSettingsContent(
                 "use_system_color_theme" -> useSystemDynamicColor = prefs.getBoolean(key, false)
                 "custom_color" -> customColorScheme = prefs.getString(key, "indigo")
                 "amoled_theme" -> amoledTheme = prefs.getBoolean(key, false)
-                "color_generation_mode" -> colorGenerationMode = ColorGenerationMode.fromKey(prefs.getString(key, "custom"))
                 "color_standard" -> colorStandard = ColorStandard.fromName(prefs.getString(key, "M3E_2025"))
                 "color_style" -> colorStyle = ColorStyle.fromName(prefs.getString(key, "TONAL_SPOT"))
                 "home_layout_style" -> currentStyle = prefs.getString(key, APApplication.HOME_LAYOUT_STYLE_DEFAULT)
@@ -192,12 +167,11 @@ fun AppearanceSettingsContent(
     Column(modifier = Modifier.fillMaxWidth()) {
 
         if (section == null) {
-            SegmentedColumn(flat = flat, highlightKey = highlightKey) {
+            SegmentedColumn(highlightKey = highlightKey) {
                 appearanceEntryItems(onOpenSection)
                 themeStoreItems(onNavigateToThemeStore, themeStoreMode, onThemeStoreModeChanged, snackBarHost)
                 launcherIconItem()
             }
-            Spacer(Modifier.height(FolkDimens.Size12))
         }
         if (section == "theme") AppearanceNightModeSection(
             flat = flat,
@@ -208,7 +182,6 @@ fun AppearanceSettingsContent(
             themeMode = themeMode,
             customColorScheme = customColorScheme ?: "indigo",
             useSystemDynamicColor = useSystemDynamicColor,
-            colorGenerationMode = colorGenerationMode,
             colorStandard = colorStandard,
             colorStyle = colorStyle,
             amoledTheme = amoledTheme,
@@ -242,19 +215,20 @@ fun AppearanceSettingsContent(
                 useSystemDynamicColor = true
                 refreshTheme.value = true
             },
-            onGenerationModeSelected = { mode ->
-                colorGenerationMode = mode
-                prefs.edit().putString("color_generation_mode", mode.key).apply()
-                refreshTheme.value = true
-            },
             onStandardSelected = { standard ->
+                prefs.edit()
+                    .putString("color_standard", standard.name)
+                    .putString("color_generation_mode", "custom")
+                    .apply()
                 colorStandard = standard
-                prefs.edit().putString("color_standard", standard.name).apply()
                 refreshTheme.value = true
             },
             onStyleSelected = { style ->
+                prefs.edit()
+                    .putString("color_style", style.name)
+                    .putString("color_generation_mode", "custom")
+                    .apply()
                 colorStyle = style
-                prefs.edit().putString("color_style", style.name).apply()
                 refreshTheme.value = true
             },
             onAmoledChange = { value ->
@@ -265,7 +239,6 @@ fun AppearanceSettingsContent(
         )
 
         if (section == "wallpaper") AppearanceBackgroundSection(
-            flat = flat,
             highlightKey = highlightKey,
             snackBarHost = snackBarHost,
             loadingDialog = loadingDialog,
@@ -277,7 +250,6 @@ fun AppearanceSettingsContent(
         // FocusUI card wallpapers are separate from page-level and multi-background settings.
         if (section == "wallpaper" && isFocusStyle) {
             AppearanceFocusCardSection(
-                flat = flat,
                 highlightKey = highlightKey,
                 snackBarHost = snackBarHost,
                 loadingDialog = loadingDialog,
@@ -286,7 +258,6 @@ fun AppearanceSettingsContent(
 
         if (section == "wallpaper" && isDashboardStyle) {
             AppearanceDashboardCardSection(
-                flat = flat,
                 highlightKey = highlightKey,
                 snackBarHost = snackBarHost,
                 loadingDialog = loadingDialog,
@@ -294,7 +265,7 @@ fun AppearanceSettingsContent(
         }
 
         if (showCustomBadgeTextDialog.value) {
-            AlertDialog(
+            ExpressiveDialog(
                 onDismissRequest = { showCustomBadgeTextDialog.value = false },
                 title = { Text(stringResource(id = R.string.settings_custom_badge_text)) },
                 text = {
@@ -334,15 +305,14 @@ fun AppearanceSettingsContent(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showCustomBadgeTextDialog.value = false }) {
+                    FolkTextButton(onClick = { showCustomBadgeTextDialog.value = false }) {
                         Text(stringResource(android.R.string.cancel))
                     }
-                }
+                },
             )
         }
 
         if (section == "font") AppearanceFontSection(
-            flat = flat,
             highlightKey = highlightKey,
             fontMode = selectedFontMode,
             onFontModeChange = { mode ->
@@ -355,7 +325,6 @@ fun AppearanceSettingsContent(
         )
 
         if (section == "wallpaper") ThemePackageSection(
-            flat = flat,
             highlightKey = highlightKey,
             showExportDialog = showExportDialog,
             showFilePicker = showFilePicker,
@@ -364,7 +333,6 @@ fun AppearanceSettingsContent(
         )
         if (section == null) {
             AppearanceLayoutSection(
-                flat = flat,
                 highlightKey = highlightKey,
                 snackBarHost = snackBarHost,
                 loadingDialog = loadingDialog,
@@ -386,7 +354,7 @@ fun AppearanceSettingsContent(
                 },
             )
 
-            HomeDisplaySettingsSection(kPatchReady, flat, highlightKey)
+            HomeDisplaySettingsSection(kPatchReady, highlightKey)
             DisplayDensitySection(highlightKey)
         }
     }

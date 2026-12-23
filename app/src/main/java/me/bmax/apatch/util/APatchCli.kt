@@ -22,6 +22,7 @@ import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
 import me.bmax.apatch.ui.screen.patches.MODULE_TYPE
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -471,11 +472,13 @@ fun getPluginLog(id: String): String {
 }
 
 fun installModule(
-    uri: Uri, type: MODULE_TYPE, onFinish: (Boolean) -> Unit, onStdout: (String) -> Unit, onStderr: (String) -> Unit
+    uri: Uri, type: MODULE_TYPE, onFinish: (Boolean) -> Unit, onStdout: (String) -> Unit, onStderr: (String) -> Unit,
+    requireDirectRead: Boolean = false,
 ): Boolean {
     val permissionMessage = apApp.getString(R.string.file_picker_permission_desc)
     val inputStream = try {
-        SafeUriResolver.openInputStream(apApp, uri)
+        if (requireDirectRead) apApp.contentResolver.openInputStream(uri) ?: error(permissionMessage)
+        else SafeUriResolver.openInputStream(apApp, uri)
     } catch (e: Exception) {
         Log.e(TAG, "Failed to open input stream", e)
         Handler(Looper.getMainLooper()).post {
@@ -489,44 +492,6 @@ fun installModule(
         val file = File(apApp.cacheDir, "module_$type.zip")
         file.outputStream().use { output ->
             input.copyTo(output)
-        }
-
-        // Auto Backup Logic
-        val fileName = getFileNameFromUri(apApp, uri)
-        val backupSubDir = if (type == MODULE_TYPE.APM) "APM" else "KPM"
-        
-        // Create a temp copy for backup to prevent race condition (ENOENT) when file is deleted after install
-        val backupTempFile = File(apApp.cacheDir, "backup_${System.currentTimeMillis()}_${file.name}")
-        try {
-            file.copyTo(backupTempFile, overwrite = true)
-            
-            // Launch backup asynchronously without blocking the main thread
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    val result = ModuleBackupUtils.autoBackupModule(apApp, backupTempFile, fileName, backupSubDir)
-                    withContext(Dispatchers.Main) {
-                        if (result != null && !result.startsWith("Duplicate")) {
-                            onStdout("Auto backup failed: $result\n")
-                        } else if (result != null && result.startsWith("Duplicate")) {
-                            // onStdout("Auto backup skipped: Duplicate found\n")
-                        } else {
-                            onStdout("Auto backup success\n")
-                        }
-                    }
-                } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        onStdout("Auto backup error: ${e.message}\n")
-                    }
-                } finally {
-                    // Clean up the temporary backup file
-                    if (backupTempFile.exists()) {
-                        backupTempFile.delete()
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to create temp backup file", e)
-            onStdout("Auto backup failed: Could not create temp file\n")
         }
 
         val stdoutCallback: CallbackList<String?> = object : CallbackList<String?>() {
@@ -710,30 +675,15 @@ fun hasMagisk(): Boolean {
 }
 
 fun isGlobalNamespaceEnabled(): Boolean {
-    val shell = getRootShell()
-    val result = ShellUtils.fastCmd(shell, "cat ${APApplication.GLOBAL_NAMESPACE_FILE}")
-    Log.i(TAG, "is global namespace enabled: $result")
-    return result == "1"
+    val enabled = APConfig.isGlobalNamespaceEnabled()
+    Log.i(TAG, "is global namespace enabled: $enabled")
+    return enabled
 }
 
 fun setGlobalNamespaceEnabled(value: String) {
-    getRootShell().newJob().add("echo $value > ${APApplication.GLOBAL_NAMESPACE_FILE}")
-        .submit { result ->
-            Log.i(TAG, "setGlobalNamespaceEnabled result: ${result.isSuccess} [${result.out}]")
-        }
-}
-
-fun isMagicMountEnabled(): Boolean {
-    val magicMount = SuFile(APApplication.MAGIC_MOUNT_FILE)
-    magicMount.shell = getRootShell()
-    return magicMount.exists()
-}
-
-fun setMagicMountEnabled(enable: Boolean) {
-    getRootShell().newJob().add("${if (enable) "touch" else "rm -rf"} ${APApplication.MAGIC_MOUNT_FILE}")
-        .submit { result ->
-            Log.i(TAG, "setMagicMountEnabled result: ${result.isSuccess} [${result.out}]")
-        }
+    val enabled = value.trim() == "1" || value.trim().equals("true", ignoreCase = true)
+    val success = APConfig.setGlobalNamespaceEnabled(enabled)
+    Log.i(TAG, "setGlobalNamespaceEnabled result: $success")
 }
 
 private fun migrateFeatureFile(current: String, legacy: String): Boolean {
@@ -1098,12 +1048,19 @@ fun getMetaModuleImplement(): String {
 }
 
 fun getMountImplement(): String {
-    if (isMagicMountEnabled()) {
-        return "Folk Mount API"
+    val result = rootShellForResult("${APApplication.APD_PATH} mount status --json")
+    if (!result.isSuccess) {
+        return "None"
     }
-    val metaModule = getMetaModuleImplement()
-    if (metaModule != "None") {
-        return metaModule
+    val status = runCatching {
+        JSONObject(result.out.joinToString("\n"))
+    }.getOrNull() ?: return "None"
+    val provider = status.optString("boot_provider").ifBlank {
+        status.optString("next_provider")
     }
-    return "None"
+    return when (provider) {
+        "builtin" -> "Folk Mount API"
+        "metamodule" -> getMetaModuleImplement()
+        else -> "None"
+    }
 }

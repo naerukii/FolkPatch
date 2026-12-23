@@ -1,5 +1,6 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.screen.patches.MODULE_TYPE
 
@@ -41,11 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.PatchesDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,7 +68,6 @@ import android.widget.Toast
 import android.content.SharedPreferences
 import androidx.compose.runtime.DisposableEffect
 
-import me.bmax.apatch.util.BiometricUtils
 import me.bmax.apatch.util.isJailbreakMode
 import me.bmax.apatch.util.kpmCustomModuleInfoStorage
 import kotlinx.coroutines.sync.Mutex
@@ -85,10 +81,9 @@ import me.bmax.apatch.core.ui.R as CoreR
 private const val TAG = "KernelPatchModule"
 private val kpmInstallMutex = Mutex()
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun KPModuleScreen(navigator: DestinationsNavigator) {
+fun KPModuleScreen(navigator: Navigator) {
     val preview = me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot.current != null
     var jailbreakMode by remember { mutableStateOf<Boolean?>(null) }
     if (!preview) LaunchedEffect(Unit) {
@@ -179,19 +174,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
     }
 
     val scope = rememberCoroutineScope()
-    suspend fun checkStrongBiometric(): Boolean {
-        val prefs = APApplication.sharedPreferences
-        if (prefs.getBoolean("strong_biometric", false) && prefs.getBoolean("biometric_login", false)) {
-            val activity = context as? androidx.fragment.app.FragmentActivity
-            return if (activity != null) {
-                BiometricUtils.authenticate(activity)
-            } else {
-                true
-            }
-        }
-        return true
-    }
-
     FolkScaffold(
         topBar = {
             KPMTopBar(
@@ -212,8 +194,7 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
                         simpleListBottomBar = simpleListBottomBar,
                         splicedCardGroup = splicedCardGroup,
                         showKpmStatusBadge = showKpmStatusBadge,
-                        checkStrongBiometric = ::checkStrongBiometric,
-                    )
+                        )
                 },
             )
         },
@@ -241,7 +222,7 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
 
                 Log.i(TAG, "select zip result: $uri")
 
-                navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.KPM))
+                navigator.navigate(Route.Install(uri.toString(), MODULE_TYPE.KPM))
             }
 
             val selectKpmLauncher = rememberLauncherForActivityResult(
@@ -318,8 +299,7 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
                             onClick = {
                                 expanded = false
                                 scope.launch {
-                                    if (!checkStrongBiometric()) return@launch
-                                    navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.PATCH_AND_INSTALL))
+                                                        navigator.navigate(Route.Patches(PatchesViewModel.PatchMode.PATCH_AND_INSTALL))
                                 }
                             },
                             icon = { Icon(Icons.Outlined.Code, contentDescription = null, modifier = Modifier.size(FolkDimens.Size18)) },
@@ -343,8 +323,7 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
                         onClick = {
                             expanded = false
                             scope.launch {
-                                if (!checkStrongBiometric()) return@launch
-                                val intent = Intent(Intent.ACTION_GET_CONTENT)
+                                                val intent = Intent(Intent.ACTION_GET_CONTENT)
                                 intent.type = "*/*"
                                 intent.addCategory(Intent.CATEGORY_OPENABLE)
                                 selectKpmLauncher.launch(intent)
@@ -390,7 +369,6 @@ fun KPModuleScreen(navigator: DestinationsNavigator) {
             simpleListBottomBar = simpleListBottomBar,
             splicedCardGroup = splicedCardGroup,
             showKpmStatusBadge = showKpmStatusBadge,
-            checkStrongBiometric = ::checkStrongBiometric
         )
     }
 }

@@ -59,6 +59,8 @@
     <string name="settings_block_kernelpatch_update">KernelPatch の更新をブロック</string>
     <string name="settings_block_kernelpatch_update_summary">KernelPatch の更新通知を表示しないようにします。</string>
     <string name="settings_block_androidpatch_update">システムパッチの更新をブロック</string>
+    <string name="settings_github_mirror">GitHub のダウンロードを高速化</string>
+    <string name="settings_github_mirror_summary">公開ミラーを経由して GitHub のファイルをダウンロードします。ダウンロードが失敗する、または非常に遅い場合にオンにしてください。</string>
     <string name="settings_block_androidpatch_update_summary">システムパッチ(APD)の更新通知を表示しないようにします。</string>
     <string name="reboot">再起動</string>
     <string name="settings">設定</string>
@@ -75,8 +77,6 @@
     <string name="settings_global_namespace_mode">グローバル名前空間モード</string>
     <string name="settings_global_namespace_mode_summary">すべてのルートセッションはグローバルマウント名前空間を使用します。</string>
     <string name="settings_clear_super_key_dialog">続行してもよろしいですか？</string>
-    <string name="settings_sucompat">レガシー su 互換性</string>
-    <string name="settings_sucompat_summary">レガシーsu互換性を有効にする（suが機能しない場合）</string>
     <string name="settings_selinux_hide">SELinux変更を隠す（テスト）</string>
     <string name="settings_selinux_hide_summary">SELinuxの変更がユーザープロセスから検出されるのを防ぎます（この機能は不安定な場合があります）。セーフモードではこの機能を無効にできます。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -105,7 +105,6 @@
     <string name="safe_mode">セーフモード</string>
     <string name="support_or_donate">サポート / 寄付</string>
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">SuperKey を消去</string>
     <string name="patch_set_superkey">SuperKey を設定</string>
     <string name="home_patch_set_key_desc">KernelPatch の認証情報のみです</string>
     <string name="home_patch_next_step">次のステップ</string>
@@ -128,6 +127,7 @@
     <string name="home_ap_cando_install">インストール</string>
     <string name="home_ap_cando_uninstall">アンインストール</string>
     <string name="home_ap_cando_reboot">再起動</string>
+    <string name="home_kp_reboot_confirm">KernelPatch が更新されました。今すぐ再起動して適用しますか？</string>
     <string name="patch_title">パッチ</string>
     <string name="patch_config_title">パッチ</string>
     <string name="patch_mode_bootimg_patch">モード: パッチ</string>
@@ -174,7 +174,10 @@
     <string name="home_selinux_status_permissive">許容</string>
     <string name="home_selinux_status_unknown">不明</string>
     <string name="settings_selinux_mode">SELinux モード</string>
-    <string name="settings_selinux_mode_summary">SELinux の Enforcing モードを選択します。</string>
+    <string name="settings_selinux_mode_summary">起動時に SELinux ルールを適用する方法を選択します（再起動が必要）。セーフモードではカーネルの隠蔽/バイパスが無効になります。</string>
+    <string name="settings_selinux_mode_magiskpolicy">オフ</string>
+    <string name="settings_selinux_mode_hide">SELinux を隠す</string>
+    <string name="settings_selinux_mode_avc">AVC バイパス</string>
     <string name="settings_selinux_mode_enforcing">Enforcing (厳格)</string>
     <string name="settings_selinux_mode_permissive">Permissive (寛大)</string>
     <string name="settings_selinux_current_mode">現在: %s</string>
@@ -360,20 +363,17 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nローカル: /sdcard/Pictures/Banners</string>
     <!-- API Marketplace -->
     <string name="apm_api_marketplace_title">API マーケットプレイス</string>
-    <string name="apm_api_preview">プレビュー</string>
     <string name="apm_api_apply">適用</string>
-    <string name="apm_api_preview_title">API プレビュー</string>
     <string name="apm_api_preview_failed">プレビューの読み込みに失敗しました。</string>
     <string name="apm_api_url_label">API URL:</string>
     <string name="apm_api_apply_success">API ソースを適用しました。</string>
     <string name="apm_api_verifying">検証中…</string>
     <string name="apm_api_retry">再試行</string>
     <string name="apm_api_empty">利用可能な API ソースがありません</string>
+    <string name="apm_api_load_failed">API ソースを読み込めませんでした</string>
     <string name="settings_banner_custom_opacity">バナーの透過</string>
     <string name="settings_banner_custom_opacity_summary">壁紙モードを使用する代わりにカスタム可能な透過バナーを使用します。</string>
     <string name="settings_banner_opacity">バナーの透過率</string>
-    <string name="settings_donot_store_superkey">SuperKey をローカルに保存しない</string>
-    <string name="settings_donot_store_superkey_summary">マネージャーを起動するたびに SuperKey の認証を要求します。</string>
     <string name="mode_select_page_title">インストール</string>
     <string name="mode_select_page_patch_and_install">パッチとインストール</string>
     <string name="mode_select_page_select_file">boot イメージを選択でパッチ</string>
@@ -561,16 +561,8 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="about_telegram_channel">Telegram チャンネル</string>
     <!-- App Title Strings -->
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
     <string name="settings_app_dpi">アプリの DPI</string>
     <string name="dpi_apply_settings">適用</string>
     <string name="dpi_confirm_title">DPI変更の確認</string>
@@ -678,21 +670,6 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="apm_copy_list_title">リストをコピー</string>
     <string name="apm_copy_list_success">モジュールのリストをコピーしました。</string>
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">システムモジュールを一括インストール</string>
-    <string name="apm_bulk_install_list_title">モジュールのリスト</string>
-    <string name="apm_bulk_install_add">モジュールを追加</string>
-    <string name="apm_bulk_install_empty">モジュールが追加されていません</string>
-    <string name="apm_bulk_install_action">一括インストール</string>
-    <string name="apm_bulk_install_log_title">一括インストールのログ</string>
-    <string name="apm_bulk_install_log_start">一括インストールを開始中...</string>
-    <string name="apm_bulk_install_log_installing">「%1$s」をインストール中</string>
-    <string name="apm_batch_install_full_process">一括インストールをフルプロセスで実行する</string>
-    <string name="apm_batch_install_full_process_summary">システムモジュールの一括インストールでフルプロセスを使用して実行します。</string>
-    <string name="next_module">次のモジュール</string>
-    <string name="apm_bulk_install_log_installed">「%s」をインストールしました。</string>
-    <string name="apm_bulk_install_log_done">すべての操作が完了しました。</string>
-    <string name="apm_bulk_install_first_use_text">この機能を使用すると複数のモジュールを一度にインストールできます。これは、インストール時にボタン操作を必要としないモジュールに適したクイックインストール方法です。音量ボタンの操作が必要なモジュールの場合は、設定でフルプロセスインストールモードを有効化してください。</string>
-    <string name="apm_bulk_install_remove">削除</string>
     <string name="apm_first_use_title">システムモジュールへようこそ</string>
     <string name="apm_first_use_text">システムモジュールへようこそ。Magisk エコシステムとの互換性のあるモジュールを使用しています。右下のボタンをタップしてモジュールをインストールしてください。また、上部のインストーラーを使用してモジュールを一括でインストールすることもできます。ワンタップですべてのモジュールをバックアップする機能も提供されていますが、このソリューションはすべてのモジュールに適しているわけではないため、ご自身でバックアップを作成してください。</string>
 
@@ -887,12 +864,11 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="profile_crop_avatar">アイコンを切り抜き</string>
     <string name="profile_restore_default">初期設定に戻す</string>
     <string name="settings_section_general_basics">言語とアップデート</string>
-    <string name="settings_section_general_interface">画面とアニメーション</string>
     <string name="settings_section_general_root">Root の動作</string>
-    <string name="settings_section_general_mount">システムとマウント</string>
     <string name="settings_section_general_identity">アプリ名</string>
     <string name="settings_section_general_maintenance">メンテナンス</string>
     <string name="settings_section_behavior_display">ホーム画面の表示</string>
+    <string name="settings_section_behavior_navigation">ナビゲーション</string>
     <string name="settings_section_behavior_actions">操作とインストール</string>
     <string name="settings_section_function_hide">隠蔽と隔離</string>
     <string name="settings_section_function_root">Root 機能</string>
@@ -1104,10 +1080,6 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="save">保存</string>
     <string name="test">テスト</string>
     <string name="webdav_path_label">パス (例:/Backup)</string>
-    <string name="webdav_view_logs">ログを表示</string>
-    <string name="webdav_backup_logs_title">ログをバックアップ</string>
-    <string name="webdav_no_logs">ログは見つかりません</string>
-    <string name="webdav_clear_logs">消去</string>
     <string name="settings_enable_local_backup">ローカルバックアップを有効化する</string>
     <string name="settings_enable_local_backup_summary">ローカルストレージにバックアップします (Downloads/FolkPatch/ModuleBackups)。</string>
     <string name="close">閉じる</string>
@@ -1124,7 +1096,7 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="script_library_path">パス: %s</string>
     <string name="script_library_confirm_delete">スクリプトを削除してもよろしいですか？</string>
     <string name="script_library_delete_success">スクリプトの削除に成功しました。</string>
-    <string name="script_library_delete_failed">スクリプトの削除に失敗しました。</string>
+    <string name="script_library_delete_failed">スクリプトの削除に失敗しました。: %1$s</string>
     <string name="script_library_add_success">スクリプトを追加しました。</string>
     <string name="script_library_add_failed">スクリプトの追加に失敗: %s</string>
     <string name="script_library_load_failed">スクリプトライブラリの読み込みに失敗しました。</string>
@@ -1135,8 +1107,6 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="script_library_log_save_failed">ログの保存に失敗: %s</string>
     <string name="settings_predictive_back">予測バックジェスチャー</string>
     <string name="settings_predictive_back_summary">Android 14+ の予測バックジェスチャーアニメーションを有効にする</string>
-    <string name="settings_expressive_motion">表現豊かなモーション</string>
-    <string name="settings_expressive_motion_summary">Material 3 Expressive のモーションカーブを使用します</string>
 
     <string name="home_device_status_battery_charging">充電中</string>
     <string name="home_device_status_cpu_temp">CPU 温度</string>
@@ -1206,9 +1176,6 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="settings_no_results">結果が見つかりません</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">クラシック</string>
-    <string name="color_generation_custom">カスタム</string>
-    <string name="color_generation_label">カラーモード</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1320,4 +1287,73 @@ KernelPatch は boot イメージをパッチする必要があります。
     <string name="sort_desc">降順</string>
     <string name="guide_about_entry_title">ようこそガイドをもう一度見る</string>
     <string name="guide_about_entry_summary">初回起動時の紹介を再生する</string>
+    <string name="mode_select_page_ota_url">OTA URL から抽出してパッチ</string>
+    <string name="mode_select_page_ota_url_summary">OTA zip から boot イメージを取り出して直接パッチします</string>
+    <string name="patch_ota_dialog_title">OTA URL から抽出してパッチ</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">有効な http:// または https:// の URL を入力してください</string>
+    <string name="security_biometric_summary">このデバイスに登録された強力な生体認証で確認します。</string>
+    <string name="security_biometric_title">指紋認証</string>
+    <string name="security_biometric_unavailable">強力な生体認証が利用できないかロックされています。後でもう一度試すか、デバイス設定で指紋を登録してください。</string>
+    <string name="security_targets_section">確認する項目</string>
+    <string name="security_storage_error">認証データを読み書きできませんでした。変更は許可されていません。</string>
+    <string name="security_target_module_disable">モジュールの無効化</string>
+    <string name="security_target_module_flash">パーティションのフラッシュ</string>
+    <string name="security_target_module_install">モジュールのインストール</string>
+    <string name="security_target_module_uninstall">モジュールの削除</string>
+    <string name="security_target_protected_summary">デフォルトの方法で確認します。</string>
+    <string name="security_target_reboot">再起動</string>
+    <string name="backup_section_targets">保存先</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">内容</string>
+    <string name="backup_local_enabled">ローカルバックアップ</string>
+    <string name="backup_local_summary">Download/FolkPatch に書き込む</string>
+    <string name="backup_webdav_enabled">WebDAV バックアップ</string>
+    <string name="backup_open_folder">バックアップフォルダーを開く</string>
+    <string name="backup_before_flash">書き込み前にバックアップ</string>
+    <string name="backup_before_flash_summary">書き込みで置き換わるパーティションとモジュールをスナップショット</string>
+    <string name="backup_allowlist">許可リスト</string>
+    <string name="backup_partitions">パーティション</string>
+    <string name="backup_no_partitions">このデバイスには起動可能なパーティションがありません</string>
+    <string name="backup_partition_boot_summary">カーネルと ramdisk。起動ループからの復旧に必要です</string>
+    <string name="backup_partition_init_boot_summary">init_boot を分離したデバイスの汎用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">ベンダー ramdisk。一部のデバイスで復元されます</string>
+    <string name="backup_now">今すぐバックアップ</string>
+    <string name="backup_running">バックアップ中…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">ユーザー名</string>
+    <string name="backup_webdav_password">パスワード</string>
+    <string name="backup_webdav_password_set">パスワードを保存済み</string>
+    <string name="backup_webdav_path">パス</string>
+    <string name="backup_webdav_test">接続テスト</string>
+    <string name="backup_webdav_testing">テスト中…</string>
+    <string name="backup_webdav_test_success">接続に成功しました</string>
+    <string name="backup_webdav_test_failed">接続に失敗しました</string>
+    <string name="backup_open_list">バックアップ一覧</string>
+    <string name="backup_list_empty">バックアップはまだありません</string>
+    <string name="backup_list_loading">バックアップを検索中…</string>
+    <string name="backup_kind_module">モジュール</string>
+    <string name="backup_kind_allowlist">許可リスト</string>
+    <string name="backup_kind_boot">起動イメージ</string>
+    <string name="backup_target_local">ローカル</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">保存先が有効になっていません</string>
+    <string name="backup_restored">%s を復元しました</string>
+    <string name="backup_deleted">%s を削除しました</string>
+    <string name="backup_delete_title">このバックアップを削除しますか？</string>
+    <string name="backup_result">書き込み %1$d、スキップ %2$d、失敗 %3$d</string>
+    <string name="backup_failed">バックアップに失敗しました: %s</string>
+    <string name="backup_modules">モジュール</string>
+    <string name="backup_modules_summary">選択したインストーラーから書き込み前にアーカイブします</string>
+    <string name="backup_webdav_browse">サーバーを閲覧</string>
+    <string name="backup_partition_boot">起動イメージ</string>
+    <string name="backup_partition_init_boot">init_boot イメージ</string>
+    <string name="backup_partition_vendor_boot">ベンダー起動イメージ</string>
+    <string name="backup_action_restore">復元</string>
+    <string name="backup_restore_image_title">起動イメージを復元しますか？</string>
+    <string name="backup_restore_image_message">%1$s を復元すると、対応する起動パーティションが上書きされます。</string>
+    <string name="folk_banner_custom_info_update_failed">モジュール情報を更新できませんでした</string>
+    <string name="webui_download_complete">%1$s をダウンロードしました</string>
+    <string name="webui_download_failed">ダウンロードに失敗しました: %1$s</string>
 </resources>

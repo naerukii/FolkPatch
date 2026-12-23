@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.component
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -21,14 +23,12 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.TabletAndroid
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -59,7 +59,11 @@ import me.bmax.apatch.ui.theme.ThemeSelection
 import me.bmax.apatch.ui.theme.tokens.ContinuousCornerShape
 
 @Composable
-fun rememberThemeImportRequest(onResult: (Result<Unit>) -> Unit): (Uri) -> Unit {
+fun rememberThemeImportRequest(
+    directRead: Boolean = false,
+    onDismiss: () -> Unit = {},
+    onResult: (Result<Unit>) -> Unit,
+): (Uri) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<PreparedTheme?>(null) }
@@ -79,6 +83,7 @@ fun rememberThemeImportRequest(onResult: (Result<Unit>) -> Unit): (Uri) -> Unit 
                 if (!busy) {
                     pending = null
                     theme.close()
+                    onDismiss()
                 }
             },
             onPreview = { selection ->
@@ -106,7 +111,9 @@ fun rememberThemeImportRequest(onResult: (Result<Unit>) -> Unit): (Uri) -> Unit 
             scope.launch {
                 busy = true
                 try {
-                    ThemeImportService.prepare(context.applicationContext, uri)
+                    val result = if (directRead) ThemeImportService.preparePreview(context.applicationContext, uri)
+                    else ThemeImportService.prepare(context.applicationContext, uri)
+                    result
                         .onSuccess {
                             pending?.close()
                             pending = it
@@ -170,7 +177,7 @@ private fun ThemeImportDialog(
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.titleSmall,
                             )
-                            TextButton(onClick = {
+                            FolkTextButton(onClick = {
                                 selected = if (allSelected) emptySet() else theme.available
                             }) {
                                 Text(
@@ -198,7 +205,7 @@ private fun ThemeImportDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            FolkTextButton(
                 onClick = { onApply(ThemeSelection(selected)) },
                 enabled = !busy && selected.isNotEmpty(),
             ) {
@@ -207,10 +214,10 @@ private fun ThemeImportDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss, enabled = !busy) {
+                FolkTextButton(onClick = onDismiss, enabled = !busy) {
                     Text(stringResource(android.R.string.cancel))
                 }
-                TextButton(
+                FolkTextButton(
                     onClick = { onPreview(ThemeSelection(selected)) },
                     enabled = !busy,
                 ) {

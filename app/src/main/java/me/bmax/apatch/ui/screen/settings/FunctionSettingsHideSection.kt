@@ -1,5 +1,9 @@
 package me.bmax.apatch.ui.screen.settings
 
+import me.bmax.apatch.ui.component.folk.FolkOutlinedButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -17,18 +21,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.component.ExpressiveSwitch
@@ -36,7 +35,6 @@ import me.bmax.apatch.ui.component.SegmentedColumnScope
 import androidx.compose.material.icons.outlined.*
 
 internal fun SegmentedColumnScope.functionSettingsHideItems(
-    flat: Boolean,
     kPatchReady: Boolean,
     aPatchReady: Boolean,
     isKernelSpoofEnabled: Boolean,
@@ -141,13 +139,13 @@ internal fun SegmentedColumnScope.functionSettingsHideItems(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size8),
                         ) {
-                            Button(
+                            FolkButton(
                                 onClick = onKernelSpoofSave,
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text(stringResource(R.string.save))
                             }
-                            OutlinedButton(
+                            FolkOutlinedButton(
                                 onClick = onKernelSpoofRestore,
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -161,7 +159,6 @@ internal fun SegmentedColumnScope.functionSettingsHideItems(
     }
 
     functionPathHideItem(
-        flat = flat,
         kPatchReady = kPatchReady,
         aPatchReady = aPatchReady,
         isPathHideEnabled = isPathHideEnabled,
@@ -177,7 +174,6 @@ internal fun SegmentedColumnScope.functionSettingsHideItems(
         onUidToggle = onUidToggle,
     )
     functionNetIsolateItem(
-        flat = flat,
         kPatchReady = kPatchReady,
         aPatchReady = aPatchReady,
         isNetIsolateEnabled = isNetIsolateEnabled,

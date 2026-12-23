@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.model.AppTitle
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -24,7 +27,6 @@ import me.bmax.apatch.util.MusicManager
 import me.bmax.apatch.ui.theme.BackgroundConfig
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import me.bmax.apatch.ui.component.folk.navOrigin
 import me.bmax.apatch.ui.navigation.PreviewBackSlot
 import androidx.compose.material3.Text
@@ -47,15 +49,19 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 import coil.request.ImageRequest
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.WallpaperAwareDropdownMenu
-import me.bmax.apatch.ui.component.WallpaperAwareDropdownMenuItem
 import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.util.reboot
 import me.bmax.apatch.ui.component.folk.folkDefaultAppBarColors
+import me.bmax.apatch.ui.component.security.LocalAppAuthenticator
+import me.bmax.apatch.data.security.SecurityTarget
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MenuDefaults
+import me.bmax.apatch.ui.component.folk.FolkIconMenu
 
 data class RebootOption(
     @param:StringRes val titleRes: Int,
@@ -73,33 +79,23 @@ fun getRebootOptions(): List<RebootOption> = listOf(
     RebootOption(R.string.reboot_fastbootd, "fastboot", Icons.Filled.RestartAlt),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeTopBar(
-    onInstallClick: () -> Unit, navigator: DestinationsNavigator, kpState: APApplication.State
+    onInstallClick: () -> Unit, kpState: APApplication.State
 ) {
     val uriHandler = LocalUriHandler.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var showDropdownReboot by remember { mutableStateOf(false) }
+    val guardScope = androidx.compose.runtime.rememberCoroutineScope()
+    val authenticator = LocalAppAuthenticator.current
     val prefs = APApplication.sharedPreferences
     
-    val currentTitle = prefs.getString("app_title", "folkpatch") ?: "folkpatch"
-    val customAppTitle = prefs.getString("custom_app_title", "FolkPatch") ?: "FolkPatch"
-    val isCustomTitle = currentTitle == "custom"
-    val titleResId = when (currentTitle) {
-        "custom" -> null
-        "fpatch" -> R.string.app_title_fpatch
-        "apatch_folk" -> R.string.app_title_apatch_folk
-        "apatchx" -> R.string.app_title_apatchx
-        "apatch" -> R.string.app_title_apatch
-        "kernelpatch" -> R.string.app_title_kernelpatch
-        "kernelsu" -> R.string.app_title_kernelsu
-        "supersu" -> R.string.app_title_supersu
-        "folksu" -> R.string.app_title_fpatch
-        "superuser" -> R.string.app_title_superuser
-        "superpatch" -> R.string.app_title_superpatch
-        "magicpatch" -> R.string.app_title_magicpatch
-        else -> R.string.app_title_folkpatch
+    val currentTitle = AppTitle.fromKey(prefs.getString("app_title", null))
+    val appTitle = if (currentTitle == AppTitle.CUSTOM) {
+        prefs.getString("custom_app_title", null) ?: stringResource(AppTitle.FOLKPATCH.label)
+    } else {
+        stringResource(currentTitle.label)
     }
 
     val preview = LocalThemePreviewSnapshot.current
@@ -118,7 +114,7 @@ fun HomeTopBar(
                     .data(title.uri)
                     .crossfade(true)
                     .build(),
-                contentDescription = titleResId?.let { stringResource(it) } ?: customAppTitle,
+                contentDescription = appTitle,
                 modifier = Modifier
                     .height(FolkDimens.Size40)
                     .offset(x = titleOffsetX.dp)
@@ -140,12 +136,12 @@ fun HomeTopBar(
                 contentScale = ContentScale.Fit
             )
         } else {
-            Text(if (isCustomTitle) customAppTitle else stringResource(titleResId!!))
+            Text(appTitle)
         }
     }, actions = {
         if (preview?.musicEnabled ?: MusicConfig.isMusicEnabled) {
             val isPlaying by MusicManager.isPlaying.collectAsStateWithLifecycle()
-            IconButton(onClick = { MusicManager.toggle() }) {
+            FolkIconButton(onClick = { MusicManager.toggle() }) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                     contentDescription = stringResource(
@@ -155,7 +151,7 @@ fun HomeTopBar(
             }
         }
 
-        IconButton(
+        FolkIconButton(
             onClick = onInstallClick,
             modifier = Modifier.navOrigin(captureBitmap = true),
         ) {
@@ -174,49 +170,51 @@ fun HomeTopBar(
             val edlConfirmText = stringResource(id = R.string.reboot_edl_confirm)
             var pendingRebootReason by remember { mutableStateOf<String?>(null) }
             val rebootConfirmDialog = rememberConfirmDialog(onConfirm = {
-                pendingRebootReason?.let { reboot(it) }
+                pendingRebootReason?.let { reason ->
+                    pendingRebootReason = null
+                    guardScope.launch {
+                        if (authenticator.require(SecurityTarget.REBOOT)) reboot(reason)
+                    }
+                }
             })
 
-            Box {
-                IconButton(onClick = { showDropdownReboot = true }) {
-                    Icon(
-                        imageVector = Icons.Filled.PowerSettingsNew,
-                        contentDescription = stringResource(id = R.string.reboot)
-                    )
-                }
-                WallpaperAwareDropdownMenu(
-                    expanded = showDropdownReboot,
-                    onDismissRequest = { showDropdownReboot = false }
-                ) {
-                    getRebootOptions().forEach { option ->
-                        WallpaperAwareDropdownMenuItem(
-                            text = { Text(stringResource(option.titleRes)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = option.icon,
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                showDropdownReboot = false
-                                when (option.reason) {
-                                    "download" -> {
-                                        pendingRebootReason = "download"
-                                        rebootConfirmDialog.showConfirm(
-                                            title = downloadTitle, content = downloadConfirmText
-                                        )
-                                    }
-                                    "edl" -> {
-                                        pendingRebootReason = "edl"
-                                        rebootConfirmDialog.showConfirm(
-                                            title = edlTitle, content = edlConfirmText
-                                        )
-                                    }
-                                    else -> reboot(option.reason)
-                                }
-                            }
+            FolkIconMenu(
+                icon = { open ->
+                    FolkIconButton(onClick = open) {
+                        Icon(
+                            imageVector = Icons.Filled.PowerSettingsNew,
+                            contentDescription = stringResource(id = R.string.reboot)
                         )
                     }
+                },
+            ) { dismiss ->
+                getRebootOptions().forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(option.titleRes)) },
+                        leadingIcon = {
+                            Icon(imageVector = option.icon, contentDescription = null)
+                        },
+                        onClick = {
+                            dismiss()
+                            when (option.reason) {
+                                "download" -> {
+                                    pendingRebootReason = "download"
+                                    rebootConfirmDialog.showConfirm(
+                                        title = downloadTitle, content = downloadConfirmText
+                                    )
+                                }
+                                "edl" -> {
+                                    pendingRebootReason = "edl"
+                                    rebootConfirmDialog.showConfirm(
+                                        title = edlTitle, content = edlConfirmText
+                                    )
+                                }
+                                else -> guardScope.launch {
+                                    if (authenticator.require(SecurityTarget.REBOOT)) reboot(option.reason)
+                                }
+                            }
+                        },
+                    )
                 }
             }
         }

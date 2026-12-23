@@ -10,7 +10,7 @@ import java.io.FileInputStream
 plugins {
     alias(libs.plugins.agp.app)
     alias(libs.plugins.kotlin.compose.compiler)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lsplugin.apksign)
     alias(libs.plugins.lsplugin.resopt)
     alias(libs.plugins.lsplugin.cmaker)
@@ -193,6 +193,7 @@ android {
         resources {
             excludes += "**"
             merges += "META-INF/com/google/android/**"
+            merges += "org/commonmark/internal/util/entities.properties"
         }
     }
 
@@ -212,12 +213,11 @@ android {
     buildToolsVersion = androidBuildToolsVersion
 
     lint {
-        abortOnError = false
+        baseline = file("lint-baseline.xml")
         checkReleaseBuilds = false
     }
 
     android.sourceSets.named("main") {
-        kotlin.directories += "build/generated/ksp/$name/kotlin"
         jniLibs.directories += "libs"
     }
 }
@@ -529,10 +529,6 @@ tasks.clean {
     dependsOn("apdClean")
 }
 
-ksp {
-    arg("compose-destinations.defaultTransitions", "none")
-}
-
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
@@ -557,6 +553,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     testImplementation("org.json:json:20250517")
 
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -564,8 +561,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.process)
 
-    implementation(libs.compose.destinations.core)
-    ksp(libs.compose.destinations.ksp)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(libs.com.github.topjohnwu.libsu.core)
     implementation(libs.com.github.topjohnwu.libsu.service)

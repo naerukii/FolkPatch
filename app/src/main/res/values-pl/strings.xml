@@ -61,6 +61,8 @@
     <string name="settings_block_kernelpatch_update">Zablokuj aktualizację KernelPatch</string>
     <string name="settings_block_kernelpatch_update_summary">Nie pokazuj powiadomień o aktualizacji KernelPatch</string>
     <string name="settings_block_androidpatch_update">Zablokuj aktualizację łatki systemowej</string>
+    <string name="settings_github_mirror">Przyspiesz pobieranie z GitHub</string>
+    <string name="settings_github_mirror_summary">Pobieraj pliki GitHub przez publiczne lustro. Włącz, gdy pobieranie często się nie udaje lub jest bardzo wolne.</string>
     <string name="settings_block_androidpatch_update_summary">Nie pokazuj powiadomień o aktualizacji łatki systemowej (APD)</string>
     <string name="settings_disable_module_update_check">Wyłącz sprawdzanie aktualizacji modułów</string>
     <string name="settings_disable_module_update_check_summary">Wyłącz automatyczne sprawdzanie aktualizacji dla modułów systemowych</string>
@@ -79,8 +81,6 @@
     <string name="settings_global_namespace_mode">Tryb globalnej przestrzeni nazw</string>
     <string name="settings_global_namespace_mode_summary">Wszystkie sesje root korzystają z globalnej przestrzeni montowania nazw</string>
     <string name="settings_clear_super_key_dialog">Czy na pewno chcesz kontynuować?</string>
-    <string name="settings_sucompat">Zgodność ze starym su</string>
-    <string name="settings_sucompat_summary">Enable path_probe hooks for legacy su compatibility</string>
     <string name="settings_selinux_hide">Ukryj modyfikację SELinux (Test)</string>
     <string name="settings_selinux_hide_summary">Ukrywa zmiany SELinux przed wykryciem przez procesy użytkownika (ta funkcja może być niestabilna). Tryb bezpieczny może wyłączyć tę funkcję.</string>
     <string name="settings_selinux_hide_warning_title">Ostrzeżenie</string>
@@ -105,7 +105,6 @@
     <string name="telegram">Telegram</string>
     <string name="support_or_donate">Wsparcie / Darowizna</string>
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Wyczyść SuperKey</string>
     <string name="patch_set_superkey">Ustaw SuperKey</string>
     <string name="home_patch_set_key_desc">Tylko dane uwierzytelniające dla KernelPatch</string>
     <string name="home_patch_next_step">Kolejny krok</string>
@@ -127,6 +126,7 @@
     <string name="home_ap_cando_install">Instaluj</string>
     <string name="home_ap_cando_uninstall">Odinstaluj</string>
     <string name="home_ap_cando_reboot">Uruchom ponownie</string>
+    <string name="home_kp_reboot_confirm">KernelPatch został zaktualizowany. Uruchomić ponownie teraz, aby zastosować?</string>
     <string name="patch_title">Załataj</string>
     <string name="patch_config_title">Łatki</string>
     <string name="patch_mode_bootimg_patch">Tryb: Łatka</string>
@@ -172,7 +172,10 @@
     <string name="home_selinux_status_permissive">Pobłażliwy</string>
     <string name="home_selinux_status_unknown">Nieznany</string>
     <string name="settings_selinux_mode">Tryb SELinux</string>
-    <string name="settings_selinux_mode_summary">Wybierz tryb wymuszania SELinux</string>
+    <string name="settings_selinux_mode_summary">Wybierz sposób stosowania reguł SELinux przy uruchomieniu (wymaga ponownego uruchomienia). Tryb awaryjny wyłącza ukrywanie/obejście jądra.</string>
+    <string name="settings_selinux_mode_magiskpolicy">Wyłączone</string>
+    <string name="settings_selinux_mode_hide">Ukrywanie SELinux</string>
+    <string name="settings_selinux_mode_avc">Obejście AVC</string>
     <string name="settings_selinux_mode_enforcing">Egzekwowany (Ścisły)</string>
     <string name="settings_selinux_mode_permissive">Pobłażliwy (Łagodny)</string>
     <string name="settings_selinux_current_mode">Obecny: %s</string>
@@ -375,20 +378,17 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLokalnie: /sdcard/Pictures/Banners</string>
     <!-- Marketplace API -->
     <string name="apm_api_marketplace_title">Marketplace API</string>
-    <string name="apm_api_preview">Podgląd</string>
     <string name="apm_api_apply">Zastosuj</string>
-    <string name="apm_api_preview_title">Podgląd API</string>
     <string name="apm_api_preview_failed">Nie udało się załadować podglądu</string>
     <string name="apm_api_url_label">URL API:</string>
     <string name="apm_api_apply_success">Pomyślnie zastosowano źródło API</string>
     <string name="apm_api_verifying">Weryfikacja…</string>
     <string name="apm_api_retry">Ponów</string>
     <string name="apm_api_empty">Brak dostępnych źródeł API</string>
+    <string name="apm_api_load_failed">Nie udało się wczytać źródeł API</string>
     <string name="settings_banner_custom_opacity">Nieprzezroczystość banera</string>
     <string name="settings_banner_custom_opacity_summary">Użyj niestandardowej nieprzezroczystości dla banerów zamiast trybu tapety</string>
     <string name="settings_banner_opacity">Przezroczystość banera</string>
-    <string name="settings_donot_store_superkey">Nie przechowuj SuperKey lokalnie</string>
-    <string name="settings_donot_store_superkey_summary">Uwierzytelniaj SuperKey przy każdym uruchomieniu menadżera</string>
     <string name="mode_select_page_title">Zainstaluj</string>
     <string name="mode_select_page_patch_and_install">Załataj i zainstaluj</string>
     <string name="mode_select_page_select_file">Wybierz obraz boot do załatania</string>
@@ -642,21 +642,6 @@ Kontynuować mimo to?</string>
     
     
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">Instalacja zbiorcza modułów systemowych</string>
-    <string name="apm_bulk_install_list_title">Lista modułów</string>
-    <string name="apm_bulk_install_add">Dodaj moduły</string>
-    <string name="apm_bulk_install_empty">Brak dodanych modułów</string>
-    <string name="apm_bulk_install_action">Instalacja zbiorcza</string>
-    <string name="apm_bulk_install_log_title">Log instalacji zbiorczej</string>
-    <string name="apm_bulk_install_log_start">Rozpoczynanie instalacji zbiorczej...</string>
-    <string name="apm_bulk_install_log_installing">Instalowanie %1$s</string>
-    <string name="apm_batch_install_full_process">Kompletny proces instalacji wsadowej</string>
-    <string name="apm_batch_install_full_process_summary">Instalacja wsadowa modułów systemowych jest wykonywana przy użyciu pełnego procesu</string>
-    <string name="next_module">Następny moduł</string>
-    <string name="apm_bulk_install_log_installed">Moduł %s zainstalowany.</string>
-    <string name="apm_bulk_install_log_done">Wszystkie operacje zakończone.</string>
-    <string name="apm_bulk_install_first_use_text">Ta funkcja pozwala na zainstalowanie wielu modułów naraz. Jest to szybka metoda instalacji, odpowiednia dla modułów, które podczas instalacji nie wymagają operacji na klawiszach. Dla modułów wymagających interakcji z klawiszami głośności, proszę włącz tryb pełnej instalacji w ustawieniach.</string>
-    <string name="apm_bulk_install_remove">Usuń</string>
     <string name="apm_first_use_title">Witaj w modułach systemowych</string>
     <string name="apm_first_use_text">Witaj w modułach systemowych, tutaj używane są moduły kompatybilne z ekosystemem Magisk. Kliknij przycisk w prawym dolnym rogu, aby zainstalować moduły. Możesz również użyć instalatora na górze, aby zainstalować moduły hurtowo. Dostępna jest również funkcja tworzenia kopii zapasowej wszystkich modułów jednym kliknięciem, ale pamiętaj, że to rozwiązanie może nie być odpowiednie dla wszystkich modułów, więc warto robić własne kopie zapasowe.</string>
 
@@ -859,12 +844,11 @@ Kontynuować mimo to?</string>
     <string name="profile_crop_avatar">Przytnij awatar</string>
     <string name="profile_restore_default">Przywróć domyślne</string>
     <string name="settings_section_general_basics">Język i aktualizacje</string>
-    <string name="settings_section_general_interface">Interfejs i animacje</string>
     <string name="settings_section_general_root">Zachowanie Root</string>
-    <string name="settings_section_general_mount">System i montowanie</string>
     <string name="settings_section_general_identity">Tożsamość aplikacji</string>
     <string name="settings_section_general_maintenance">Konserwacja</string>
     <string name="settings_section_behavior_display">Ekran główny</string>
+    <string name="settings_section_behavior_navigation">Nawigacja</string>
     <string name="settings_section_behavior_actions">Akcje i instalacja</string>
     <string name="settings_section_function_hide">Ukrywanie i izolacja</string>
     <string name="settings_section_function_root">Funkcje Root</string>
@@ -1009,10 +993,6 @@ Kontynuować mimo to?</string>
     <string name="save">Zapisz</string>
     <string name="test">Test</string>
     <string name="webdav_path_label">Ścieżka (np. /Backup)</string>
-    <string name="webdav_view_logs">Pokaż logi</string>
-    <string name="webdav_backup_logs_title">Logi kopii zapasowych</string>
-    <string name="webdav_no_logs">Nie znaleziono logów.</string>
-    <string name="webdav_clear_logs">Wyczyść</string>
     <string name="settings_enable_local_backup">Włącz lokalną kopię zapasową</string>
     <string name="settings_enable_local_backup_summary">Kopia zapasowa modułów do lokalnej pamięci (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Zamknij</string>
@@ -1038,7 +1018,7 @@ Kontynuować mimo to?</string>
     <string name="script_library_path">Ścieżka: %s</string>
     <string name="script_library_confirm_delete">Potwierdzić usunięcie skryptu?</string>
     <string name="script_library_delete_success">Skrypt usunięty pomyślnie</string>
-    <string name="script_library_delete_failed">Błąd usuwania skryptu</string>
+    <string name="script_library_delete_failed">Błąd usuwania skryptu: %1$s</string>
     <string name="script_library_add_success">Skrypt dodany pomyślnie</string>
     <string name="script_library_add_failed">Błąd dodawania skryptu: %s</string>
     <string name="script_library_load_failed">Błąd ładowania biblioteki skryptów</string>
@@ -1108,10 +1088,6 @@ Kontynuować mimo to?</string>
     <string name="theme_download_finalizing">Finalizowanie...</string>
     <string name="settings_predictive_back">Predykcyjny gest wstecz</string>
     <string name="settings_predictive_back_summary">Włącz animację predykcyjnego gestu wstecz w Androidzie 14+</string>
-    <string name="settings_expressive_motion">Ruch ekspresyjny</string>
-    <string name="settings_expressive_motion_summary">Użyj krzywych ruchu Material 3 Expressive</string>
-    <string name="app_title_apatch_folk">Folk APatch</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="patch_mode_restore">Tryb: Przywracanie</string>
     <string name="ink_wash_theme">Malarstwo tuszowe</string>
@@ -1126,12 +1102,6 @@ Kontynuować mimo to?</string>
     <string name="retry">Ponów próbę</string>
     <string name="app_title_fpatch">FPatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
     <string name="settings_custom_badge_text_full_half">W pełni/Częściowo (domyślnie)</string>
     <string name="settings_custom_badge_text_lkm">LKM</string>
     <string name="settings_custom_badge_text_gki">GKI</string>
@@ -1207,9 +1177,6 @@ Kontynuować mimo to?</string>
     <string name="settings_no_results">Brak wyników</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Klasyczny</string>
-    <string name="color_generation_custom">Niestandardowy</string>
-    <string name="color_generation_label">Tryb kolorów</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1321,4 +1288,73 @@ Kontynuować mimo to?</string>
     <string name="sort_desc">Malejąco</string>
     <string name="guide_about_entry_title">Pokaż ponownie przewodnik powitalny</string>
     <string name="guide_about_entry_summary">Odtwórz ponownie wprowadzenie z pierwszego uruchomienia</string>
+    <string name="mode_select_page_ota_url">Wyodrębnij i załataj z adresu OTA</string>
+    <string name="mode_select_page_ota_url_summary">Pobierz obraz boot z pliku OTA i załataj go bezpośrednio</string>
+    <string name="patch_ota_dialog_title">Wyodrębnij i załataj z adresu OTA</string>
+    <string name="patch_ota_url_label">Adres OTA</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Podaj prawidłowy adres http:// lub https://</string>
+    <string name="security_biometric_summary">Weryfikuj za pomocą silnej biometrii zarejestrowanej na tym urządzeniu.</string>
+    <string name="security_biometric_title">Weryfikacja odciskiem palca</string>
+    <string name="security_biometric_unavailable">Silna weryfikacja biometryczna jest niedostępna lub zablokowana. Spróbuj później lub zarejestruj odcisk palca w ustawieniach urządzenia.</string>
+    <string name="security_targets_section">Elementy do weryfikacji</string>
+    <string name="security_storage_error">Nie można odczytać ani zapisać danych uwierzytelniania. Zmiany są niedozwolone.</string>
+    <string name="security_target_module_disable">Wyłączanie modułu</string>
+    <string name="security_target_module_flash">Flashowanie partycji</string>
+    <string name="security_target_module_install">Instalacja modułu</string>
+    <string name="security_target_module_uninstall">Usuwanie modułu</string>
+    <string name="security_target_protected_summary">Weryfikuje domyślną metodą.</string>
+    <string name="security_target_reboot">Ponowne uruchomienie</string>
+    <string name="backup_section_targets">Miejsca docelowe</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Zawartość</string>
+    <string name="backup_local_enabled">Kopia lokalna</string>
+    <string name="backup_local_summary">Zapisuj do Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">Kopia WebDAV</string>
+    <string name="backup_open_folder">Otwórz folder kopii</string>
+    <string name="backup_before_flash">Kopia przed flashowaniem</string>
+    <string name="backup_before_flash_summary">Migawka partycji i modułów zastępowanych przez flashowanie</string>
+    <string name="backup_allowlist">Lista dozwolonych</string>
+    <string name="backup_partitions">Partycje</string>
+    <string name="backup_no_partitions">To urządzenie nie udostępnia partycji rozruchowych</string>
+    <string name="backup_partition_boot_summary">Jądro i ramdisk; wymagane do odzyskania po pętli rozruchu</string>
+    <string name="backup_partition_init_boot_summary">Ogólny ramdisk na urządzeniach z osobnym init_boot</string>
+    <string name="backup_partition_vendor_boot_summary">Ramdisk producenta; przywracany przez część urządzeń</string>
+    <string name="backup_now">Utwórz kopię teraz</string>
+    <string name="backup_running">Tworzenie kopii…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Nazwa użytkownika</string>
+    <string name="backup_webdav_password">Hasło</string>
+    <string name="backup_webdav_password_set">Hasło jest zapisane</string>
+    <string name="backup_webdav_path">Ścieżka</string>
+    <string name="backup_webdav_test">Testuj połączenie</string>
+    <string name="backup_webdav_testing">Testowanie…</string>
+    <string name="backup_webdav_test_success">Połączenie udane</string>
+    <string name="backup_webdav_test_failed">Połączenie nieudane</string>
+    <string name="backup_open_list">Lista kopii zapasowych</string>
+    <string name="backup_list_empty">Brak kopii zapasowych</string>
+    <string name="backup_list_loading">Szukanie kopii zapasowych…</string>
+    <string name="backup_kind_module">Moduły</string>
+    <string name="backup_kind_allowlist">Lista dozwolonych</string>
+    <string name="backup_kind_boot">Obrazy rozruchowe</string>
+    <string name="backup_target_local">Lokalnie</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Brak włączonego miejsca docelowego</string>
+    <string name="backup_restored">Przywrócono %s</string>
+    <string name="backup_deleted">Usunięto %s</string>
+    <string name="backup_delete_title">Usunąć tę kopię zapasową?</string>
+    <string name="backup_result">Zapisano %1$d, pominięto %2$d, niepowodzeń %3$d</string>
+    <string name="backup_failed">Kopia nieudana: %s</string>
+    <string name="backup_modules">Moduły</string>
+    <string name="backup_modules_summary">Archiwizowane przed flashowaniem z wybranych instalatorów</string>
+    <string name="backup_webdav_browse">Przeglądaj serwer</string>
+    <string name="backup_partition_boot">Obraz rozruchowy</string>
+    <string name="backup_partition_init_boot">Obraz init_boot</string>
+    <string name="backup_partition_vendor_boot">Obraz rozruchowy producenta</string>
+    <string name="backup_action_restore">Przywróć</string>
+    <string name="backup_restore_image_title">Przywrócić obraz rozruchowy?</string>
+    <string name="backup_restore_image_message">Przywrócenie %1$s nadpisze odpowiednią partycję rozruchową.</string>
+    <string name="folk_banner_custom_info_update_failed">Nie udało się zaktualizować informacji o module</string>
+    <string name="webui_download_complete">Pobrano %1$s</string>
+    <string name="webui_download_failed">Pobieranie nie powiodło się: %1$s</string>
 </resources>

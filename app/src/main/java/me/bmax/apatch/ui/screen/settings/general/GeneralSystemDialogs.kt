@@ -1,6 +1,10 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 package me.bmax.apatch.ui.screen.settings.general
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 
 import androidx.compose.foundation.layout.*
@@ -10,7 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.ExpressiveConfirmDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.ui.component.SegmentedSelectableItem
 import me.bmax.apatch.util.*
 import me.bmax.apatch.ui.theme.tokens.FolkShape
@@ -27,7 +32,7 @@ fun SELinuxModeDialog(
     var selectedMode by remember { mutableStateOf(currentMode) }
     var showConfirmationDialog by remember { mutableStateOf(false) }
 
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = { showDialog.value = false },
     ) {
         Column(modifier = Modifier.padding(FolkDimens.Size24)) {
@@ -65,11 +70,11 @@ fun SELinuxModeDialog(
                     .padding(top = FolkDimens.Size24),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = { showDialog.value = false }) {
+                FolkTextButton(onClick = { showDialog.value = false }) {
                     Text(stringResource(id = android.R.string.cancel))
                 }
 
-                Button(
+                FolkButton(
                     onClick = {
                         showConfirmationDialog = true
                     },
@@ -84,37 +89,23 @@ fun SELinuxModeDialog(
 
     if (showConfirmationDialog) {
         val isPermissive = selectedMode == "Permissive"
-        AlertDialog(
-            onDismissRequest = { showConfirmationDialog = false },
-            title = { Text(stringResource(id = R.string.settings_selinux_mode)) },
-            text = {
-                if (isPermissive) {
-                    Text(stringResource(id = R.string.msg_selinux_permissive_warning))
-                } else {
-                    Text(stringResource(id = R.string.msg_selinux_enforcing_confirm))
+        ExpressiveConfirmDialog(
+            title = stringResource(id = R.string.settings_selinux_mode),
+            message = stringResource(
+                id = if (isPermissive) R.string.msg_selinux_permissive_warning
+                else R.string.msg_selinux_enforcing_confirm
+            ),
+            confirmText = stringResource(id = android.R.string.ok),
+            dismissText = stringResource(id = android.R.string.cancel),
+            onConfirm = {
+                val success = setSELinuxMode(selectedMode == "Enforcing")
+                if (success) {
+                    onModeChanged(selectedMode)
                 }
+                showDialog.value = false
+                showConfirmationDialog = false
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val success = setSELinuxMode(selectedMode == "Enforcing")
-                        if (success) {
-                            onModeChanged(selectedMode)
-                        }
-                        showDialog.value = false
-                        showConfirmationDialog = false
-                    }
-                ) {
-                    Text(stringResource(id = android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showConfirmationDialog = false }
-                ) {
-                    Text(stringResource(id = android.R.string.cancel))
-                }
-            }
+            onDismiss = { showConfirmationDialog = false },
         )
     }
 }

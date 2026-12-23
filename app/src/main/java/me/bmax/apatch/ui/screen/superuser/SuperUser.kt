@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.superuser
 
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,7 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -57,12 +59,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.AppProfileScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ScriptLibraryScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SuAuditLogScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
@@ -84,9 +81,8 @@ import me.bmax.apatch.util.ui.showToast
 
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun SuperUserScreen(navigator: DestinationsNavigator) {
+fun SuperUserScreen(navigator: Navigator) {
     val prefs = APApplication.sharedPreferences
     val useLegacySuPage = prefs.getBoolean("use_legacy_su_page", false)
 
@@ -95,7 +91,7 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuPage: Boolean) {
+private fun SuperUserScreenModern(navigator: Navigator, useLegacySuPage: Boolean) {
     val viewModel = viewModel<SuperUserViewModel>()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -182,7 +178,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
         }
     }
 
-    BackHandler(enabled = viewModel.isSelectionMode) {
+    BackHandler(enabled = me.bmax.apatch.ui.navigation.LocalActiveTab.current && viewModel.isSelectionMode) {
         viewModel.exitSelectionMode()
     }
 
@@ -220,7 +216,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                         if (viewModel.isSelectionMode) {
                             viewModel.toggleSelection(app.uid)
                         } else {
-                            navigator.navigate(AppProfileScreenDestination(app.packageName, app.uid))
+                            navigator.navigate(Route.AppProfile(app.packageName, app.uid))
                         }
                     },
                     onLongClick = {
@@ -259,8 +255,8 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                     title = { if (preview) TopLevelPageTitle(R.string.su_title) else Text(stringResource(R.string.su_title)) },
                     navigationIcon = {
                         PreviewBackSlot {
-                            IconButton(
-                                onClick = { navigator.navigate(SuAuditLogScreenDestination) },
+                            FolkIconButton(
+                                onClick = { navigator.navigate(Route.SuAuditLog) },
                                 modifier = Modifier.navOrigin(captureBitmap = true),
                             ) {
                                 Icon(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.su_audit_log_title))
@@ -270,6 +266,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                     searchText = viewModel.search,
                     onSearchTextChange = { viewModel.updateSearch(it) },
                     onClearClick = { viewModel.updateSearch("") },
+                    isActive = preview || navigator.current == Route.SuperUser,
                     defaultContent = { bottomPadding, _ ->
                         LazyColumn(
                             state = searchListState,
@@ -288,7 +285,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                     },
                     dropdownContent = {
                         Box {
-                            IconButton(onClick = { showSuperUserMenu = !showSuperUserMenu }) {
+                            FolkIconButton(onClick = { showSuperUserMenu = !showSuperUserMenu }) {
                                 Icon(
                                     imageVector = Icons.Filled.MoreVert,
                                     contentDescription = stringResource(id = R.string.settings)
@@ -356,7 +353,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
 
                 val fabContent: @Composable () -> Unit = {
                     FloatingActionButton(
-                        onClick = { navigator.navigate(ScriptLibraryScreenDestination) },
+                        onClick = { navigator.navigate(Route.ScriptLibrary) },
                         modifier = Modifier.navOrigin(captureBitmap = true),
                         shape = CircleShape,
                         contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 1f),

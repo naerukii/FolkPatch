@@ -1,5 +1,6 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.screen.misc.BannerApiService
 
@@ -33,10 +34,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.generated.destinations.ExecuteAPMActionScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withPermit
@@ -66,7 +66,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 
 @Composable
 fun ModuleItem(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     module: APModuleViewModel.ModuleInfo,
     isChecked: Boolean,
     updateUrl: String,
@@ -100,8 +100,8 @@ fun ModuleItem(
     var showFolkBannerDialog by remember { mutableStateOf(false) }
     var hasFolkBanner by remember { mutableStateOf(false) }
     var bannerReloadKey by rememberSaveable(module.id) { mutableStateOf(0) }
-    val customInfoReloadKeyState = remember { mutableStateOf(0) }
-    var customInfoReloadKey by customInfoReloadKeyState
+    var customInfoReloadKey by remember { mutableStateOf(0) }
+    var moduleInfoBusy by remember { mutableStateOf(false) }
     
     LaunchedEffect(showFolkBannerDialog) {
         if (showFolkBannerDialog) {
@@ -364,7 +364,7 @@ fun ModuleItem(
             onUninstall = onUninstall,
             onUndoUninstall = onUndoUninstall,
             onNavigateAction = {
-                navigator.navigate(ExecuteAPMActionScreenDestination(it.id))
+                navigator.navigate(Route.ModuleAction(it.id))
                 viewModel.markNeedRefresh()
             },
             onAddShortcut = {
@@ -439,6 +439,27 @@ fun ModuleItem(
     val customInfoResetLabel = stringResource(R.string.folk_banner_custom_info_reset)
     val customInfoSavedMsg = stringResource(R.string.folk_banner_custom_info_saved)
     val customInfoResetMsg = stringResource(R.string.folk_banner_custom_info_reset_done)
+    val customInfoFailedMsg = stringResource(R.string.folk_banner_custom_info_update_failed)
+
+    fun updateModuleInfo(message: String, update: () -> Unit) {
+        if (moduleInfoBusy) return
+        moduleInfoBusy = true
+        scope.launch {
+            val saved = try {
+                withContext(Dispatchers.IO) { update() }
+                customInfoReloadKey++
+                showFolkBannerDialog = false
+                true
+            } catch (_: IOException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            } finally {
+                moduleInfoBusy = false
+            }
+            snackBarHost.showSnackbar(if (saved) message else customInfoFailedMsg)
+        }
+    }
 
     BackgroundOptionsDialog(
         showDialog = showFolkBannerDialog,
@@ -489,31 +510,21 @@ fun ModuleItem(
             description = customDescription
         ),
         hasSavedCustomInfo = customInfo?.hasAnyInfo() == true,
-        customInfoReloadKey = customInfoReloadKeyState,
+        moduleInfoBusy = moduleInfoBusy,
         onSaveModuleInfo = { info ->
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    apmCustomModuleInfoStorage.write(module.id, CustomModuleInfo(
-                        name = info.name.takeIf { it.isNotBlank() },
-                        version = info.version.takeIf { it.isNotBlank() },
-                        author = info.author.takeIf { it.isNotBlank() },
-                        description = info.description.takeIf { it.isNotBlank() },
-                    ))
-                }
-                snackBarHost.showSnackbar(
-                    customInfoSavedMsg.format(module.name)
-                )
+            updateModuleInfo(customInfoSavedMsg.format(module.name)) {
+                apmCustomModuleInfoStorage.write(module.id, CustomModuleInfo(
+                    name = info.name.takeIf { it.isNotBlank() },
+                    version = info.version.takeIf { it.isNotBlank() },
+                    author = info.author.takeIf { it.isNotBlank() },
+                    description = info.description.takeIf { it.isNotBlank() },
+                ))
             }
         },
         onResetModuleInfo = {
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    apmCustomModuleInfoStorage.clear(module.id)
-                }
-                snackBarHost.showSnackbar(
-                    customInfoResetMsg.format(module.name)
-                )
+            updateModuleInfo(customInfoResetMsg.format(module.name)) {
+                apmCustomModuleInfoStorage.clear(module.id)
             }
-        }
+        },
     )
 }

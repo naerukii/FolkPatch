@@ -1,10 +1,12 @@
 mod apd;
 mod apk_sign;
 mod assets;
+mod avc_policy;
 mod boot_hide;
 mod cli;
 mod defs;
 mod event;
+mod folk_mount;
 mod insmod;
 mod late_load;
 mod lua;

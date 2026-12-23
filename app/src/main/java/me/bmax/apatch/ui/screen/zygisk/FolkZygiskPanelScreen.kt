@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.zygisk
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -13,7 +15,6 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,9 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
@@ -43,9 +42,8 @@ import me.bmax.apatch.zygisk.failureHint
 import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun FolkZygiskPanelScreen(navigator: DestinationsNavigator) {
+fun FolkZygiskPanelScreen(navigator: Navigator) {
     val state by FolkZygiskStore.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -63,7 +61,7 @@ fun FolkZygiskPanelScreen(navigator: DestinationsNavigator) {
         onBack = { navigator.popBackStack() },
         snackbarHostState = snackbar,
         actions = {
-            TextButton(onClick = { scope.launch { FolkZygiskStore.refresh() } }, enabled = !state.busy) {
+            FolkTextButton(onClick = { scope.launch { FolkZygiskStore.refresh() } }, enabled = !state.busy) {
                 Text(stringResource(R.string.folkzygisk_refresh))
             }
         },

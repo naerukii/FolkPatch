@@ -11,7 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,7 +27,7 @@ import me.bmax.apatch.util.toggleModule
  */
 @Composable
 fun ModuleRow(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     viewModel: APModuleViewModel,
     module: APModuleViewModel.ModuleInfo,
     showMoreModuleInfo: Boolean,
@@ -38,7 +38,6 @@ fun ModuleRow(
     onExpandToggle: () -> Unit,
     snackBarHost: SnackbarHostState,
     context: Context,
-    checkStrongBiometric: suspend () -> Boolean,
     loadingDialog: LoadingDialogHandle,
     failedEnable: String,
     failedDisable: String,
@@ -52,6 +51,7 @@ fun ModuleRow(
 ) {
     var isChecked by rememberSaveable(module) { mutableStateOf(module.enabled) }
     val scope = rememberCoroutineScope()
+    val authenticator = me.bmax.apatch.ui.component.security.LocalAppAuthenticator.current
     val updatedModule = viewModel.getCachedUpdate(module.id)
 
     ModuleItem(
@@ -66,14 +66,23 @@ fun ModuleRow(
         expanded = expanded,
         onExpandToggle = onExpandToggle,
         onUninstall = {
-            scope.launch { onModuleUninstall(module) }
+            scope.launch {
+                if (!authenticator.require(
+                        me.bmax.apatch.data.security.SecurityTarget.MODULE_UNINSTALL
+                    )
+                ) return@launch
+                onModuleUninstall(module)
+            }
         },
         onUndoUninstall = {
             scope.launch { onModuleUndoUninstall(module) }
         },
         onCheckChanged = { checked ->
             scope.launch {
-                if (!checkStrongBiometric()) return@launch
+                if (isChecked && !authenticator.require(
+                        me.bmax.apatch.data.security.SecurityTarget.MODULE_DISABLE
+                    )
+                ) return@launch
                 val success = loadingDialog.withLoading {
                     withContext(Dispatchers.IO) {
                         toggleModule(module.id, !isChecked)

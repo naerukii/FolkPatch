@@ -42,7 +42,6 @@ import androidx.compose.runtime.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceLayoutSection(
-    flat: Boolean,
     highlightKey: String?,
     snackBarHost: SnackbarHostState,
     loadingDialog: LoadingDialogHandle,
@@ -93,7 +92,7 @@ fun AppearanceLayoutSection(
         }
     }
 
-    SegmentedColumn(title = stringResource(R.string.settings_appearance_layout), flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(title = stringResource(R.string.settings_appearance_layout), highlightKey = highlightKey) {
         item(key = "appearance_home_layout") {
             val choices = listOf(
                 "default" to stringResource(R.string.settings_home_layout_default),
@@ -192,7 +191,7 @@ fun AppearanceLayoutSection(
             )
         }
 
-        item(key = "appearance_select_title_image") {
+        item(key = "appearance_select_title_image", visible = { BackgroundConfig.isAdvancedTitleStyleEnabled }) {
             SegmentedValueItem(
                 icon = Icons.Rounded.FileOpen,
                 title = stringResource(R.string.settings_select_title_image),
@@ -255,7 +254,7 @@ fun AppearanceLayoutSection(
             }
         }
 
-        item(key = "appearance_clear_title_image", visible = { !BackgroundConfig.titleImageUri.isNullOrEmpty() }) {
+        item(key = "appearance_clear_title_image", visible = { BackgroundConfig.isAdvancedTitleStyleEnabled && !BackgroundConfig.titleImageUri.isNullOrEmpty() }) {
             val clearTitleImageDialog = rememberConfirmDialog(
                 onConfirm = {
                     scope.launch {

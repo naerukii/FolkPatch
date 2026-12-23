@@ -1,18 +1,15 @@
 package me.bmax.apatch.ui.screen.module
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import me.bmax.apatch.ui.navigation.Route
+import me.bmax.apatch.ui.component.folk.FolkIconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalRippleConfiguration
-import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,12 +20,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.component.SearchAppBarScrollBehavior
 import me.bmax.apatch.ui.viewmodel.APModuleViewModel
-import com.ramcosta.composedestinations.generated.destinations.OnlineModuleScreenDestination
 import me.bmax.apatch.ui.component.TopLevelPageTitle
 import me.bmax.apatch.ui.navigation.PreviewBackSlot
 import me.bmax.apatch.ui.navigation.LocalPreviewBackSlot
@@ -38,7 +34,7 @@ import me.bmax.apatch.ui.component.folk.navOrigin
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBar(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     viewModel: APModuleViewModel,
     snackBarHost: SnackbarHostState,
     searchQuery: String,
@@ -60,8 +56,8 @@ fun TopBar(
         snackbarHostState = snackBarHost,
         navigationIcon = {
             PreviewBackSlot {
-                IconButton(
-                    onClick = { navigator.navigate(OnlineModuleScreenDestination) },
+                FolkIconButton(
+                    onClick = { navigator.navigate(Route.OnlineModule) },
                     modifier = Modifier.navOrigin(captureBitmap = true),
                 ) {
                     Icon(Icons.Outlined.Cloud, stringResource(R.string.online_module_title))
@@ -70,33 +66,22 @@ fun TopBar(
         },
         dropdownContent = {
             var showSortMenu by remember { mutableStateOf(false) }
-            val haptic = LocalHapticFeedback.current
-            val interactionSource = remember { MutableInteractionSource() }
-            CompositionLocalProvider(LocalRippleConfiguration provides RippleConfiguration(color = Color.Transparent)) {
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        showSortMenu = true
-                    },
-                    modifier = Modifier.folkPressScale(interactionSource),
-                    interactionSource = interactionSource,
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.module_sort))
-                    ModuleSortMenu(
-                        expanded = showSortMenu,
-                        groups = viewModel.sortGroups,
-                        enabledFirst = viewModel.sortEnabledFirst,
-                        nameOrder = viewModel.sortNameOrder,
-                        customOrder = viewModel.customOrder,
-                        customOrderEnabled = viewModel.customOrderEnabled,
-                        onDismiss = { showSortMenu = false },
-                        onGroupChange = viewModel::setSortGroup,
-                        onEnabledFirstChange = viewModel::updateSortEnabledFirst,
-                        onNameOrderChange = viewModel::updateSortNameOrder,
-                        onCustomOrderEnabledChange = viewModel::updateCustomOrderEnabled,
-                        onResetCustomOrder = viewModel::resetCustomModuleOrder,
-                    )
-                }
+            FolkIconButton(onClick = { showSortMenu = true }) {
+                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.module_sort))
+                ModuleSortMenu(
+                    expanded = showSortMenu,
+                    groups = viewModel.sortGroups,
+                    enabledFirst = viewModel.sortEnabledFirst,
+                    nameOrder = viewModel.sortNameOrder,
+                    customOrder = viewModel.customOrder,
+                    customOrderEnabled = viewModel.customOrderEnabled,
+                    onDismiss = { showSortMenu = false },
+                    onGroupChange = viewModel::setSortGroup,
+                    onEnabledFirstChange = viewModel::updateSortEnabledFirst,
+                    onNameOrderChange = viewModel::updateSortNameOrder,
+                    onCustomOrderEnabledChange = viewModel::updateCustomOrderEnabled,
+                    onResetCustomOrder = viewModel::resetCustomModuleOrder,
+                )
             }
         },
         defaultContent = { bottomPadding, closeSearch ->
